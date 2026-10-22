@@ -1,4 +1,4 @@
-package paneles;
+package vistas;
 import java.awt.*;
 import javax.swing.*;
 

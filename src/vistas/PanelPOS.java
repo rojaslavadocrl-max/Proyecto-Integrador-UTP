@@ -1,12 +1,12 @@
-package paneles;
+package vistas;
 
 import java.awt.*;
 import javax.swing.*;
 
-public class PanelInventario extends JPanel {
-    public PanelInventario() {
+public class PanelPOS extends JPanel {
+    public PanelPOS() {
         setLayout(new GridBagLayout());
-        JLabel lbl = new JLabel("Gestión de Inventario - MotorCorp");
+        JLabel lbl = new JLabel("Punto de Venta (POS) - MotorCorp");
         lbl.setFont(new Font("Segoe UI", Font.BOLD, 18));
         add(lbl);
     }
