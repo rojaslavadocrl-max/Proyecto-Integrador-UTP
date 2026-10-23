@@ -12,7 +12,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
+import java.util.ArrayList;
+import java.util.List;
 import modelo.Vehiculo;
 
 public class VehiculoDAO {
@@ -22,41 +23,75 @@ public class VehiculoDAO {
     ResultSet rs;
 
     public boolean registrarVehiculo(Vehiculo v) {
-        String sqlCliente = "SELECT id_cliente FROM clientes WHERE dni = ?";
-        int idCliente = -1;
-
+        String sql = "INSERT INTO vehiculos (placa, marca, modelo, dni_cliente, motivo_ingreso, estado) VALUES (?, ?, ?, ?, ?, 'Pendiente')";
         try {
             cn = con.conectar();
-            ps = cn.prepareStatement(sqlCliente);
-            ps.setString(1, v.getDniCliente());
-            rs = ps.executeQuery();
-            
-            if (rs.next()) {
-                idCliente = rs.getInt("id_cliente");
-            } else {
-                JOptionPane.showMessageDialog(null, "Error: El DNI del cliente no existe en la base de datos. Primero registre al cliente.");
-                return false;
-            }
-
-            String sqlVehiculo = "INSERT INTO vehiculos (placa, marca, modelo, id_cliente) VALUES (?, ?, ?, ?)";
-            ps = cn.prepareStatement(sqlVehiculo);
+            ps = cn.prepareStatement(sql);
             ps.setString(1, v.getPlaca());
             ps.setString(2, v.getMarca());
             ps.setString(3, v.getModelo());
-            ps.setInt(4, idCliente);
+            ps.setString(4, v.getDniCliente());
+            ps.setString(5, v.getMotivoIngreso());
             ps.execute();
-            
             return true;
-
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "Error al registrar el vehículo: " + e.getMessage());
+            System.out.println("Error al registrar vehículo: " + e.getMessage());
             return false;
         } finally {
-            try {
-                if (cn != null) cn.close();
-            } catch (SQLException ex) {
-                System.out.println(ex.getMessage());
+            try { if (cn != null) cn.close(); } catch (SQLException e) { }
+        }
+    }
+
+    public List<Vehiculo> listarVehiculosEnEspera() {
+        String sql = "SELECT * FROM vehiculos WHERE estado = 'Pendiente' ORDER BY fecha_registro ASC";
+        return obtenerLista(sql);
+    }
+    
+    public List<Vehiculo> buscarVehiculo(String texto) {
+        String sql = "SELECT * FROM vehiculos WHERE (placa LIKE '%" + texto + "%' OR dni_cliente LIKE '%" + texto + "%') AND estado = 'Pendiente' ORDER BY fecha_registro ASC";
+        return obtenerLista(sql);
+    }
+
+    private List<Vehiculo> obtenerLista(String sql) {
+        List<Vehiculo> lista = new ArrayList<>();
+        try {
+            cn = con.conectar();
+            ps = cn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                Vehiculo v = new Vehiculo();
+                v.setPlaca(rs.getString("placa"));
+                v.setMarca(rs.getString("marca"));
+                v.setModelo(rs.getString("modelo"));
+                v.setDniCliente(rs.getString("dni_cliente"));
+                v.setMotivoIngreso(rs.getString("motivo_ingreso"));
+                v.setEstado(rs.getString("estado"));
+                // Extraemos solo la hora y fecha limpia
+                String fecha = rs.getString("fecha_registro");
+                v.setFechaRegistro(fecha != null ? fecha.substring(0, 16) : ""); 
+                lista.add(v);
             }
+        } catch (SQLException e) {
+            System.out.println("Error al listar vehículos: " + e.getMessage());
+        } finally {
+            try { if (cn != null) cn.close(); } catch (SQLException e) { }
+        }
+        return lista;
+    }
+    
+    public boolean eliminarVehiculo(String placa) {
+        String sql = "DELETE FROM vehiculos WHERE placa = ?";
+        try {
+            cn = con.conectar();
+            ps = cn.prepareStatement(sql);
+            ps.setString(1, placa);
+            ps.execute();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error al eliminar vehículo: " + e.getMessage());
+            return false;
+        } finally {
+            try { if (cn != null) cn.close(); } catch (SQLException e) { }
         }
     }
 }

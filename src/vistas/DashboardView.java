@@ -219,6 +219,7 @@ public class DashboardView extends JFrame {
             marcarActivo(btnInicio);
             actualizarTitulos("INICIO", "Bienvenido, " + nombreReal, "Resumen general del sistema");
         });
+        
         btnClientes.addActionListener(e -> {
             CardLayout cl = (CardLayout) panelContenedor.getLayout();
 
@@ -228,7 +229,12 @@ public class DashboardView extends JFrame {
 
             panelContenedor.add(panelC, "CLIENTES");
             cl.show(panelContenedor, "CLIENTES");
+            
+            // ¡AQUÍ ESTABAN LAS DOS LÍNEAS QUE FALTABAN!
+            marcarActivo(btnClientes);
+            actualizarTitulos("CLIENTES", "Gestión de Clientes", "Administra la información y el historial de tus clientes");
         });
+        
         btnRecepción.addActionListener(e -> {
             cardLayout.show(panelContenedor, "RECEPCION");
             marcarActivo(btnRecepción);
