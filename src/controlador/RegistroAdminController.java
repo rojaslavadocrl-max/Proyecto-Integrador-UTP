@@ -15,11 +15,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import javax.swing.JOptionPane;
+import org.apache.commons.lang3.RandomStringUtils;
 
 public class RegistroAdminController implements ActionListener {
 
@@ -63,18 +60,16 @@ public class RegistroAdminController implements ActionListener {
             return;
         }
 
-        int codigo = 1000 + (int)(Math.random() * 9000);
-        tokenGenerado = "MC-" + codigo;
+        String codigoAleatorio = RandomStringUtils.randomAlphanumeric(5).toUpperCase();
+        tokenGenerado = "MC-" + codigoAleatorio;
 
         boolean enviado = enviarWhatsAppMock(NUMERO_GERENTE, "MotorCorp Security: El usuario '" + nombres + "' está intentando crear una cuenta de Administrador. Su código de autorización es: " + tokenGenerado);
 
         if (enviado) {
             JOptionPane.showMessageDialog(vista, "¡Token enviado al WhatsApp del Gerente General!\nPídele que te dicte el código para continuar.", "Enviado", JOptionPane.INFORMATION_MESSAGE);
-            
             vista.getTxtCodigoSecreto().setEnabled(true);
             vista.getBtnRegistrar().setEnabled(true);
             vista.getTxtCodigoSecreto().requestFocus();
-            
             vista.getBtnSolicitarCodigo().setEnabled(false);
             vista.getBtnSolicitarCodigo().setText("Token Enviado");
         }

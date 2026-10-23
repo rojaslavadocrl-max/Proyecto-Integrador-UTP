@@ -9,6 +9,7 @@ package controlador;
  * @author Cristhofer Rojas
  */
 import dao.UsuarioDAO;
+import com.google.common.base.Strings;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -17,26 +18,25 @@ import javax.swing.JOptionPane;
 import vistas.DashboardView;
 import vistas.LoginView;
 import vistas.RegistroAdminView;
-import controlador.RegistroAdminController;
 
 public class LoginController implements ActionListener {
-
+    
     private LoginView vistaLogin;
     private UsuarioDAO usuarioDAO;
 
     public LoginController(LoginView vistaLogin, UsuarioDAO usuarioDAO) {
         this.vistaLogin = vistaLogin;
         this.usuarioDAO = usuarioDAO;
-
+        
         this.vistaLogin.getBtnIngresar().addActionListener(this);
-
+        
         this.vistaLogin.getLblRegistrarse().addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 RegistroAdminView vistaRegistro = new RegistroAdminView();
                 UsuarioDAO daoRegistro = new UsuarioDAO();
                 new RegistroAdminController(vistaRegistro, daoRegistro);
-
+                
                 vistaRegistro.setVisible(true);
                 vistaLogin.dispose();
             }
@@ -66,18 +66,18 @@ public class LoginController implements ActionListener {
         if (e.getSource() == vistaLogin.getBtnIngresar()) {
             String user = vistaLogin.getTxtUsuario().getText();
             String pass = new String(vistaLogin.getTxtPassword().getPassword());
-
-            if (user.isEmpty() || pass.isEmpty()) {
+            
+            if (Strings.isNullOrEmpty(user) || Strings.isNullOrEmpty(pass)) {
                 JOptionPane.showMessageDialog(vistaLogin, "Llene todos los campos.", "Incompleto", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-
+            
             String[] datosUsuario = usuarioDAO.validarLogin(user, pass);
-
+            
             if (datosUsuario != null) {
                 DashboardView dashboard = new DashboardView(datosUsuario[0], datosUsuario[1]);
                 dashboard.setVisible(true);
-                vistaLogin.dispose();
+                vistaLogin.dispose(); 
             } else {
                 JOptionPane.showMessageDialog(vistaLogin, "Usuario o contraseña incorrectos.", "Denegado", JOptionPane.ERROR_MESSAGE);
                 vistaLogin.getTxtPassword().setText("");

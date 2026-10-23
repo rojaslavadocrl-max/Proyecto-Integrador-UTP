@@ -20,7 +20,7 @@ public class DashboardView extends JFrame {
     private JLabel lblRutaActual;
     private JLabel lblTituloPagina;
     private JLabel lblSubtituloPagina;
-    
+
     private String nombreReal;
     private String username;
 
@@ -104,11 +104,11 @@ public class DashboardView extends JFrame {
 
         JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         headerRight.setBackground(Color.WHITE);
-        
+
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd MMM, yyyy", new java.util.Locale("es", "ES"));
         String fechaActual = sdf.format(new java.util.Date());
         JLabel lblFechaInfo = new JLabel("<html><div style='text-align: right;'><span style='color: #94a3b8; font-size: 10px;'>Hoy</span><br/><span style='color: #1e293b; font-weight: bold; font-size: 13px;'>" + fechaActual + "</span></div></html>");
-        
+
         headerRight.add(lblFechaInfo);
         header.add(headerLeft, BorderLayout.WEST);
         header.add(headerCenter, BorderLayout.CENTER);
@@ -123,8 +123,8 @@ public class DashboardView extends JFrame {
         JPanel panelLogoSidebar = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 25));
         panelLogoSidebar.setBackground(Color.WHITE);
         panelLogoSidebar.setMaximumSize(new Dimension(ANCHO_MAX, 90));
-        
-        JLabel lblLogoSidebar = new JLabel("<html><span style='color: #D62B28; font-size: 24px;'>■</span> <span style='color: #1e293b; font-weight: bold; font-size: 18px;'>MOTORCORP</span><br><span style='color: #94a3b8; font-size: 9px; margin-left: 25px;'>TALLER & SERVICIO</span></html>");
+
+        JLabel lblLogoSidebar = new JLabel("<html><div style='margin-left: 10px;'><span style='color: #1e293b; font-weight: 800; font-size: 22px; letter-spacing: 1px;'>MOTORCORP</span><br><span style='color: #94a3b8; font-size: 10px; font-weight: 500; letter-spacing: 0.5px;'>TALLER & SERVICIO</span></div></html>");
         panelLogoSidebar.add(lblLogoSidebar);
 
         JPanel menuItems = new JPanel();
@@ -152,11 +152,11 @@ public class DashboardView extends JFrame {
         JPanel panelPerfil = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         panelPerfil.setBackground(Color.WHITE);
         panelPerfil.setMaximumSize(new Dimension(ANCHO_MAX, 70));
-        
+
         String inicial = nombreReal.length() > 0 ? nombreReal.substring(0, 1).toUpperCase() : "U";
         JLabel lblAvatar = new JLabel("<html><div style='background-color:#1e293b; color:white; padding:8px; border-radius:50%; width:20px; text-align:center;'>" + inicial + "</div></html>");
         JLabel lblInfoUser = new JLabel("<html><span style='color: #1e293b; font-weight: bold; font-size: 13px;'>" + nombreReal + "</span><br/><span style='color: #94a3b8; font-size: 11px;'>" + username + "@motorcorp.pe</span></html>");
-        
+
         panelPerfil.add(lblAvatar);
         panelPerfil.add(lblInfoUser);
 
@@ -172,9 +172,14 @@ public class DashboardView extends JFrame {
 
         btnCerrar.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(MouseEvent e) { btnCerrar.setForeground(new Color(185, 28, 28)); }
+            public void mouseEntered(MouseEvent e) {
+                btnCerrar.setForeground(new Color(185, 28, 28));
+            }
+
             @Override
-            public void mouseExited(MouseEvent e) { btnCerrar.setForeground(new Color(214, 43, 40)); }
+            public void mouseExited(MouseEvent e) {
+                btnCerrar.setForeground(new Color(214, 43, 40));
+            }
         });
 
         JPanel panelBottom = new JPanel();
@@ -215,9 +220,14 @@ public class DashboardView extends JFrame {
             actualizarTitulos("INICIO", "Bienvenido, " + nombreReal, "Resumen general del sistema");
         });
         btnClientes.addActionListener(e -> {
-            cardLayout.show(panelContenedor, "CLIENTES");
-            marcarActivo(btnClientes);
-            actualizarTitulos("REGISTRAR CLIENTE", "Registrar Cliente", "Formulario rápido");
+            CardLayout cl = (CardLayout) panelContenedor.getLayout();
+
+            PanelClientes panelC = new PanelClientes();
+            dao.ClienteDAO daoC = new dao.ClienteDAO();
+            new controlador.ClienteController(panelC, daoC);
+
+            panelContenedor.add(panelC, "CLIENTES");
+            cl.show(panelContenedor, "CLIENTES");
         });
         btnRecepción.addActionListener(e -> {
             cardLayout.show(panelContenedor, "RECEPCION");
@@ -285,7 +295,9 @@ public class DashboardView extends JFrame {
                 sidebar.setPreferredSize(new Dimension(anchoActual, 0));
                 sidebar.setVisible(anchoActual > 0);
                 sidebarVisible = !sidebarVisible;
-                if (!sidebarVisible) { lblLogoHeader.setVisible(true); }
+                if (!sidebarVisible) {
+                    lblLogoHeader.setVisible(true);
+                }
                 animadorSidebar.stop();
             } else {
                 sidebar.setPreferredSize(new Dimension(anchoActual, 0));
@@ -312,11 +324,16 @@ public class DashboardView extends JFrame {
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                if (btn != botonSeleccionado) { btn.setBackground(new Color(248, 250, 252)); }
+                if (btn != botonSeleccionado) {
+                    btn.setBackground(new Color(248, 250, 252));
+                }
             }
+
             @Override
             public void mouseExited(MouseEvent e) {
-                if (btn != botonSeleccionado) { btn.setBackground(Color.WHITE); }
+                if (btn != botonSeleccionado) {
+                    btn.setBackground(Color.WHITE);
+                }
             }
         });
         return btn;
