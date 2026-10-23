@@ -1,5 +1,6 @@
 package vistas;
 
+import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -10,134 +11,157 @@ public class LoginView extends JFrame {
     private JTextField txtUsuario;
     private JPasswordField txtPassword;
     private JButton btnIngresar;
+    private JLabel lblRegistrarse;
 
     public LoginView() {
-        setTitle("MotorCorp - Acceso al Sistema");
-        setSize(420, 560);
+        setTitle("MotorCorp - Inicio de Sesión");
+        setSize(900, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setResizable(false);
-        initComponentes();
+        getContentPane().setBackground(Color.WHITE);
+        
+        initUI();
     }
 
-    private void initComponentes() {
-        JPanel panelPrincipal = new JPanel(new GridBagLayout());
-        panelPrincipal.setBackground(Color.WHITE);
-        panelPrincipal.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
-
+    private void initUI() {
+        setLayout(new GridBagLayout()); 
+        
+        JPanel panelForm = new JPanel(new GridBagLayout());
+        panelForm.setBackground(Color.WHITE);
+        panelForm.setPreferredSize(new Dimension(420, 500));
+        
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(6, 0, 6, 0);
         gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 5, 0);
 
-        try {
-            ImageIcon iconoOriginal = new ImageIcon(getClass().getResource("/resources/logo.png"));
-            Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(140, 140, Image.SCALE_SMOOTH);
-            JLabel lblLogo = new JLabel(new ImageIcon(imagenEscalada), SwingConstants.CENTER);
-            gbc.gridy = 0;
-            panelPrincipal.add(lblLogo, gbc);
-        } catch (Exception e) {
-            JLabel lblAlt = new JLabel("MOTORCORP", SwingConstants.CENTER);
-            lblAlt.setFont(new Font("Segoe UI", Font.BOLD, 26));
-            lblAlt.setForeground(new Color(224, 43, 32));
-            gbc.gridy = 0;
-            panelPrincipal.add(lblAlt, gbc);
-        }
+        JLabel lblAcceso = new JLabel("ACCESO AL SISTEMA");
+        lblAcceso.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblAcceso.setForeground(new Color(214, 43, 40)); 
+        panelForm.add(lblAcceso, gbc);
+        gbc.gridy++;
 
-        JLabel lblSub = new JLabel("Sistema de Gestión de Taller", SwingConstants.CENTER);
-        lblSub.setFont(new Font("Segoe UI Semibold", Font.PLAIN, 14));
-        lblSub.setForeground(new Color(110, 115, 125));
-        gbc.gridy = 1;
-        gbc.insets = new Insets(4, 0, 20, 0);
-        panelPrincipal.add(lblSub, gbc);
+        JLabel lblBienvenido = new JLabel("Bienvenido de nuevo");
+        lblBienvenido.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        lblBienvenido.setForeground(new Color(30, 41, 59));
+        panelForm.add(lblBienvenido, gbc);
+        gbc.gridy++;
 
-        JLabel lblUser = new JLabel("Usuario");
-        lblUser.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblUser.setForeground(new Color(45, 55, 72));
-        gbc.insets = new Insets(4, 0, 4, 0);
-        gbc.gridy = 2;
-        panelPrincipal.add(lblUser, gbc);
+        JLabel lblSubtitulo = new JLabel("Ingresa tus credenciales para acceder a MotorCorp.");
+        lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        lblSubtitulo.setForeground(new Color(148, 163, 184));
+        gbc.insets = new Insets(0, 0, 30, 0);
+        panelForm.add(lblSubtitulo, gbc);
+        gbc.gridy++;
 
-        txtUsuario = new JTextField(15);
-        txtUsuario.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        txtUsuario.putClientProperty("JTextField.placeholderText", "Ingrese su usuario");
-        txtUsuario.putClientProperty("JComponent.roundRect", true);
-        gbc.gridy = 3;
-        panelPrincipal.add(txtUsuario, gbc);
+        JLabel lblUsuario = new JLabel("Usuario");
+        lblUsuario.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblUsuario.setForeground(new Color(71, 85, 105));
+        gbc.insets = new Insets(0, 0, 5, 0);
+        panelForm.add(lblUsuario, gbc);
+        gbc.gridy++;
+        
+        txtUsuario = new JTextField();
+        txtUsuario.putClientProperty("JTextField.placeholderText", "Ingresa tu usuario");
+        estilizarCampoTexto(txtUsuario);
+        gbc.insets = new Insets(0, 0, 15, 0);
+        panelForm.add(txtUsuario, gbc);
+        gbc.gridy++;
 
-        JLabel lblPass = new JLabel("Contraseña");
-        lblPass.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblPass.setForeground(new Color(45, 55, 72));
-        gbc.gridy = 4;
-        gbc.insets = new Insets(10, 0, 4, 0);
-        panelPrincipal.add(lblPass, gbc);
+        JLabel lblContrasena = new JLabel("Contraseña");
+        lblContrasena.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblContrasena.setForeground(new Color(71, 85, 105));
+        gbc.insets = new Insets(0, 0, 5, 0);
+        panelForm.add(lblContrasena, gbc);
+        gbc.gridy++;
+        
+        txtPassword = new JPasswordField();
+        txtPassword.putClientProperty("JTextField.placeholderText", "Ingresa tu contraseña");
+        estilizarCampoTexto(txtPassword);
+        gbc.insets = new Insets(0, 0, 15, 0);
+        panelForm.add(txtPassword, gbc);
+        gbc.gridy++;
 
-        txtPassword = new JPasswordField(15);
-        txtPassword.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        txtPassword.putClientProperty("JTextField.placeholderText", "Ingrese su contraseña");
-        txtPassword.putClientProperty("JComponent.roundRect", true);
-        gbc.gridy = 5;
-        gbc.insets = new Insets(4, 0, 4, 0);
-        panelPrincipal.add(txtPassword, gbc);
+        JPanel panelOpciones = new JPanel(new BorderLayout());
+        panelOpciones.setBackground(Color.WHITE);
+        JCheckBox chkRecordarme = new JCheckBox("Recordarme");
+        chkRecordarme.setBackground(Color.WHITE);
+        chkRecordarme.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        chkRecordarme.setForeground(new Color(148, 163, 184));
+        chkRecordarme.setFocusPainted(false);
+        
+        panelOpciones.add(chkRecordarme, BorderLayout.WEST);
+        gbc.insets = new Insets(0, 0, 25, 0);
+        panelForm.add(panelOpciones, gbc);
+        gbc.gridy++;
 
-        Color colorNormal = new Color(224, 43, 32);
-        Color colorHover = new Color(195, 30, 20);
-
-        btnIngresar = new JButton("Iniciar Sesión");
-        btnIngresar.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        btnIngresar.setBackground(colorNormal);
+        btnIngresar = new JButton("Ingresar   \u2192"); 
+        btnIngresar.setFont(new Font("Segoe UI", Font.BOLD, 16));
         btnIngresar.setForeground(Color.WHITE);
-        btnIngresar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnIngresar.putClientProperty("JButton.buttonType", "roundRect");
+        btnIngresar.setBackground(new Color(214, 43, 40)); 
         btnIngresar.setFocusPainted(false);
-        gbc.gridy = 6;
-        gbc.insets = new Insets(24, 0, 0, 0);
-        panelPrincipal.add(btnIngresar, gbc);
+        btnIngresar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnIngresar.setPreferredSize(new Dimension(420, 45));
+        btnIngresar.putClientProperty("JButton.buttonType", "roundRect");
 
         btnIngresar.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(MouseEvent e) {
-                btnIngresar.setBackground(colorHover);
-            }
-
+            public void mouseEntered(MouseEvent e) { btnIngresar.setBackground(new Color(185, 28, 28)); }
             @Override
-            public void mouseExited(MouseEvent e) {
-                btnIngresar.setBackground(colorNormal);
-            }
+            public void mouseExited(MouseEvent e) { btnIngresar.setBackground(new Color(214, 43, 40)); }
         });
+        gbc.insets = new Insets(0, 0, 20, 0);
+        panelForm.add(btnIngresar, gbc);
+        gbc.gridy++;
 
-        btnIngresar.addActionListener(e -> {
-            String usuario = txtUsuario.getText();
-            String password = new String(txtPassword.getPassword());
+        JPanel panelRegistro = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        panelRegistro.setBackground(Color.WHITE);
+        JLabel lblPregunta = new JLabel("¿Aún no tienes una cuenta? ");
+        lblPregunta.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        lblPregunta.setForeground(new Color(148, 163, 184));
+        
+        lblRegistrarse = new JLabel("Registrarse");
+        lblRegistrarse.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblRegistrarse.setForeground(new Color(214, 43, 40));
+        lblRegistrarse.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        panelRegistro.add(lblPregunta);
+        panelRegistro.add(lblRegistrarse);
+        gbc.insets = new Insets(0, 0, 40, 0);
+        panelForm.add(panelRegistro, gbc);
+        gbc.gridy++;
 
-            if (usuario.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, ingrese su usuario y contraseña.", "Campos vacíos", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        JLabel lblFooter = new JLabel("Acceso seguro y protegido");
+        lblFooter.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblFooter.setForeground(new Color(203, 213, 225));
+        lblFooter.setHorizontalAlignment(SwingConstants.CENTER);
+        panelForm.add(lblFooter, gbc);
 
-            controlador.LoginController controlador = new controlador.LoginController();
+        add(panelForm);
+    }
 
-            if (controlador.validarCredenciales(usuario, password)) {
+    private void estilizarCampoTexto(JTextField campo) {
+        campo.setPreferredSize(new Dimension(420, 40));
+        campo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        campo.putClientProperty("JComponent.roundRect", true);
+    }
 
-                new DashboardView().setVisible(true);
-                this.dispose();
+    public JTextField getTxtUsuario() { return txtUsuario; }
+    public JPasswordField getTxtPassword() { return txtPassword; }
+    public JButton getBtnIngresar() { return btnIngresar; }
+    public JLabel getLblRegistrarse() { return lblRegistrarse; }
 
-            } else {
-                JOptionPane.showMessageDialog(this, "Credenciales incorrectas.", "Error", JOptionPane.ERROR_MESSAGE);
-                txtUsuario.setText("");
-                txtPassword.setText("");
-                txtUsuario.requestFocus();
-            }
+    public static void main(String args[]) {
+        try {
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Exception ex) {
+            System.err.println("No se pudo iniciar FlatLaf");
+        }
+        
+        java.awt.EventQueue.invokeLater(() -> {
+            new LoginView().setVisible(true);
         });
-
-        txtUsuario.addActionListener(e -> {
-            txtPassword.requestFocus();
-        });
-
-        txtPassword.addActionListener(e -> {
-            btnIngresar.doClick();
-        });
-
-        add(panelPrincipal);
     }
 }

@@ -8,12 +8,81 @@ package controlador;
  *
  * @author Cristhofer Rojas
  */
-public class LoginController {
-    
-    public boolean validarCredenciales(String usuario, String password) {
-        if (usuario.equals("admin") && password.equals("123456")) {
-            return true;
+import dao.UsuarioDAO;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.JOptionPane;
+import vistas.DashboardView;
+import vistas.LoginView;
+import vistas.RegistroAdminView;
+import controlador.RegistroAdminController;
+
+public class LoginController implements ActionListener {
+
+    private LoginView vistaLogin;
+    private UsuarioDAO usuarioDAO;
+
+    public LoginController(LoginView vistaLogin, UsuarioDAO usuarioDAO) {
+        this.vistaLogin = vistaLogin;
+        this.usuarioDAO = usuarioDAO;
+
+        this.vistaLogin.getBtnIngresar().addActionListener(this);
+
+        this.vistaLogin.getLblRegistrarse().addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                RegistroAdminView vistaRegistro = new RegistroAdminView();
+                UsuarioDAO daoRegistro = new UsuarioDAO();
+                new RegistroAdminController(vistaRegistro, daoRegistro);
+
+                vistaRegistro.setVisible(true);
+                vistaLogin.dispose();
+            }
+        });
+
+        this.vistaLogin.getTxtUsuario().addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+                    vistaLogin.getTxtPassword().requestFocus();
+                }
+            }
+        });
+
+        this.vistaLogin.getTxtPassword().addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+                    vistaLogin.getBtnIngresar().doClick();
+                }
+            }
+        });
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == vistaLogin.getBtnIngresar()) {
+            String user = vistaLogin.getTxtUsuario().getText();
+            String pass = new String(vistaLogin.getTxtPassword().getPassword());
+
+            if (user.isEmpty() || pass.isEmpty()) {
+                JOptionPane.showMessageDialog(vistaLogin, "Llene todos los campos.", "Incompleto", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String[] datosUsuario = usuarioDAO.validarLogin(user, pass);
+
+            if (datosUsuario != null) {
+                DashboardView dashboard = new DashboardView(datosUsuario[0], datosUsuario[1]);
+                dashboard.setVisible(true);
+                vistaLogin.dispose();
+            } else {
+                JOptionPane.showMessageDialog(vistaLogin, "Usuario o contraseña incorrectos.", "Denegado", JOptionPane.ERROR_MESSAGE);
+                vistaLogin.getTxtPassword().setText("");
+                vistaLogin.getTxtPassword().requestFocus();
+            }
         }
-        return false;
     }
 }

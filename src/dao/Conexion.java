@@ -14,7 +14,7 @@ import java.sql.SQLException;
 
 public class Conexion {
 
-    private final String URL = "jdbc:postgresql://localhost:5432/motorcorp_v2";
+    private final String URL = "jdbc:postgresql://localhost:5432/motorcorp_oficial";
 
     private final String USUARIO = "postgres";
 
@@ -25,7 +25,7 @@ public class Conexion {
         try {
             Class.forName("org.postgresql.Driver");
             con = DriverManager.getConnection(URL, USUARIO, CLAVE);
-            System.out.println("¡Conexión exitosa a motorcorp_v2! El backend está vivo.");
+            System.out.println("¡Conexión exitosa a motorcorp_oficial! El backend está vivo.");
 
         } catch (ClassNotFoundException e) {
             System.out.println("Error: No se encontró el driver de PostgreSQL.");

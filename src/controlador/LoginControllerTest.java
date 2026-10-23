@@ -8,17 +8,18 @@ package controlador;
  *
  * @author Cristhofer Rojas
  */
+import dao.UsuarioDAO;
 import org.junit.Test;
 
 public class LoginControllerTest {
 
     @Test
     public void testValidarCredencialesCorrectas() {
-        LoginController login = new LoginController();
-        boolean resultado = login.validarCredenciales("admin", "123456");
-        
-        if (!resultado) {
-            throw new AssertionError("Esperábamos acceso concedido (true) pero el controlador devolvió (false).");
+        UsuarioDAO dao = new UsuarioDAO();
+        String[] resultado = dao.validarLogin("admin", "123456");
+
+        if (resultado == null) {
+            throw new AssertionError("Esperabamos acceso concedido pero devolvio null.");
         }
     }
 
@@ -26,9 +27,9 @@ public class LoginControllerTest {
         System.out.println("--- INICIANDO CICLO TDD ---");
         try {
             new LoginControllerTest().testValidarCredencialesCorrectas();
-            System.out.println("ESTADO: VERDE (Prueba superada con exito)");
+            System.out.println("ESTADO: VERDE (Prueba superada)");
         } catch (AssertionError e) {
-            System.err.println("ESTADO: ROJO (La prueba fallo como se esperaba en TDD)");
+            System.err.println("ESTADO: ROJO");
             System.err.println("Motivo: " + e.getMessage());
         }
     }

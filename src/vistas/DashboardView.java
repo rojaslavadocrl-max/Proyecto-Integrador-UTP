@@ -17,9 +17,18 @@ public class DashboardView extends JFrame {
     private final int ANCHO_MAX = 260;
     private int anchoActual = 260;
 
-    public DashboardView() {
-        setTitle("MotorCorp - Panel de Control Principal");
-        setSize(1180, 740);
+    private JLabel lblRutaActual;
+    private JLabel lblTituloPagina;
+    private JLabel lblSubtituloPagina;
+    
+    private String nombreReal;
+    private String username;
+
+    public DashboardView(String nombreReal, String username) {
+        this.nombreReal = nombreReal;
+        this.username = username;
+        setTitle("MotorCorp - Panel de Control");
+        setSize(1300, 800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         initLayout();
@@ -30,10 +39,10 @@ public class DashboardView extends JFrame {
 
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
-        header.setPreferredSize(new Dimension(0, 65));
+        header.setPreferredSize(new Dimension(0, 90));
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
 
-        JPanel headerLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 12));
+        JPanel headerLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 25));
         headerLeft.setBackground(Color.WHITE);
 
         JButton btnMenuToggle = new JButton() {
@@ -41,70 +50,69 @@ public class DashboardView extends JFrame {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
                 g2.setColor(getBackground());
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
-
-                g2.setColor(new Color(226, 232, 240));
-                g2.setStroke(new BasicStroke(1f));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 g2.setColor(new Color(51, 65, 85));
-                g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
+                g2.setStroke(new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 int w = getWidth();
                 int h = getHeight();
-                int x = 11;
-                int anchoLinea = w - 22;
-
+                int x = 12;
+                int anchoLinea = w - 24;
                 g2.drawLine(x, h / 2 - 5, x + anchoLinea, h / 2 - 5);
                 g2.drawLine(x, h / 2, x + anchoLinea, h / 2);
                 g2.drawLine(x, h / 2 + 5, x + anchoLinea, h / 2 + 5);
                 g2.dispose();
             }
         };
-        btnMenuToggle.setPreferredSize(new Dimension(42, 42));
-        btnMenuToggle.setBackground(new Color(248, 250, 252));
+        btnMenuToggle.setPreferredSize(new Dimension(40, 40));
+        btnMenuToggle.setBackground(Color.WHITE);
         btnMenuToggle.setContentAreaFilled(false);
         btnMenuToggle.setBorderPainted(false);
         btnMenuToggle.setFocusPainted(false);
         btnMenuToggle.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        btnMenuToggle.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                btnMenuToggle.setBackground(new Color(241, 245, 249));
-                btnMenuToggle.repaint();
-            }
-            @Override
-            public void mouseExited(MouseEvent e) {
-                btnMenuToggle.setBackground(new Color(248, 250, 252));
-                btnMenuToggle.repaint();
-            }
-        });
-
-        try {
-            ImageIcon iconLogo3 = new ImageIcon(getClass().getResource("/resources/logo3.png"));
-            Image original3 = iconLogo3.getImage();
-            int origW3 = original3.getWidth(null);
-            int origH3 = original3.getHeight(null);
-
-            int targetH3 = 38;
-            int targetW3 = (origH3 > 0) ? (origW3 * targetH3) / origH3 : 65;
-
-            Image imgEscalada3 = original3.getScaledInstance(targetW3, targetH3, Image.SCALE_SMOOTH);
-            lblLogoHeader = new JLabel(new ImageIcon(imgEscalada3));
-        } catch (Exception e) {
-            lblLogoHeader = new JLabel("MC");
-            lblLogoHeader.setFont(new Font("Segoe UI", Font.BOLD, 20));
-            lblLogoHeader.setForeground(new Color(224, 43, 32));
-        }
-
+        lblLogoHeader = new JLabel("MOTORCORP");
+        lblLogoHeader.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        lblLogoHeader.setForeground(new Color(214, 43, 40));
         lblLogoHeader.setVisible(false);
 
         headerLeft.add(btnMenuToggle);
         headerLeft.add(lblLogoHeader);
+
+        JPanel headerCenter = new JPanel();
+        headerCenter.setLayout(new BoxLayout(headerCenter, BoxLayout.Y_AXIS));
+        headerCenter.setBackground(Color.WHITE);
+        headerCenter.setBorder(BorderFactory.createEmptyBorder(15, 10, 0, 0));
+
+        lblRutaActual = new JLabel("MOTORCORP / INICIO");
+        lblRutaActual.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblRutaActual.setForeground(new Color(148, 163, 184));
+
+        lblTituloPagina = new JLabel("Bienvenido, " + nombreReal);
+        lblTituloPagina.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTituloPagina.setForeground(new Color(30, 41, 59));
+
+        lblSubtituloPagina = new JLabel("Resumen general del sistema");
+        lblSubtituloPagina.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        lblSubtituloPagina.setForeground(new Color(100, 116, 139));
+
+        headerCenter.add(lblRutaActual);
+        headerCenter.add(Box.createRigidArea(new Dimension(0, 2)));
+        headerCenter.add(lblTituloPagina);
+        headerCenter.add(Box.createRigidArea(new Dimension(0, 2)));
+        headerCenter.add(lblSubtituloPagina);
+
+        JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        headerRight.setBackground(Color.WHITE);
+        
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd MMM, yyyy", new java.util.Locale("es", "ES"));
+        String fechaActual = sdf.format(new java.util.Date());
+        JLabel lblFechaInfo = new JLabel("<html><div style='text-align: right;'><span style='color: #94a3b8; font-size: 10px;'>Hoy</span><br/><span style='color: #1e293b; font-weight: bold; font-size: 13px;'>" + fechaActual + "</span></div></html>");
+        
+        headerRight.add(lblFechaInfo);
         header.add(headerLeft, BorderLayout.WEST);
+        header.add(headerCenter, BorderLayout.CENTER);
+        header.add(headerRight, BorderLayout.EAST);
 
         sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
@@ -112,38 +120,22 @@ public class DashboardView extends JFrame {
         sidebar.setBackground(Color.WHITE);
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(226, 232, 240)));
 
-        JPanel panelLogoSidebar = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 20));
+        JPanel panelLogoSidebar = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 25));
         panelLogoSidebar.setBackground(Color.WHITE);
         panelLogoSidebar.setMaximumSize(new Dimension(ANCHO_MAX, 90));
-
-        try {
-            ImageIcon iconLogo2 = new ImageIcon(getClass().getResource("/resources/logo2.png"));
-            Image original2 = iconLogo2.getImage();
-            int origW2 = original2.getWidth(null);
-            int origH2 = original2.getHeight(null);
-
-            int targetW2 = 200;
-            int targetH2 = (origW2 > 0) ? (origH2 * targetW2) / origW2 : 55;
-
-            Image imgEscalada2 = original2.getScaledInstance(targetW2, targetH2, Image.SCALE_SMOOTH);
-            JLabel lblLogoSidebar = new JLabel(new ImageIcon(imgEscalada2));
-            panelLogoSidebar.add(lblLogoSidebar);
-        } catch (Exception e) {
-            JLabel lblAltSidebar = new JLabel("MOTORCORP");
-            lblAltSidebar.setFont(new Font("Segoe UI", Font.BOLD, 22));
-            lblAltSidebar.setForeground(new Color(224, 43, 32));
-            panelLogoSidebar.add(lblAltSidebar);
-        }
+        
+        JLabel lblLogoSidebar = new JLabel("<html><span style='color: #D62B28; font-size: 24px;'>■</span> <span style='color: #1e293b; font-weight: bold; font-size: 18px;'>MOTORCORP</span><br><span style='color: #94a3b8; font-size: 9px; margin-left: 25px;'>TALLER & SERVICIO</span></html>");
+        panelLogoSidebar.add(lblLogoSidebar);
 
         JPanel menuItems = new JPanel();
-        menuItems.setLayout(new GridLayout(7, 1, 0, 6));
+        menuItems.setLayout(new GridLayout(7, 1, 0, 8));
         menuItems.setBackground(Color.WHITE);
-        menuItems.setBorder(BorderFactory.createEmptyBorder(5, 14, 10, 14));
-        menuItems.setMaximumSize(new Dimension(ANCHO_MAX, 360));
+        menuItems.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        menuItems.setMaximumSize(new Dimension(ANCHO_MAX, 400));
 
         JButton btnInicio = crearBotonMenu("Inicio");
         JButton btnClientes = crearBotonMenu("Registrar Cliente");
-        JButton btnCola = crearBotonMenu("Cola de Espera");
+        JButton btnRecepción = crearBotonMenu("Cola de Espera");
         JButton btnInventario = crearBotonMenu("Inventario Avanzado");
         JButton btnReportes = crearBotonMenu("Módulo de Reportes");
         JButton btnPOS = crearBotonMenu("Punto de Venta");
@@ -151,37 +143,47 @@ public class DashboardView extends JFrame {
 
         menuItems.add(btnInicio);
         menuItems.add(btnClientes);
-        menuItems.add(btnCola);
+        menuItems.add(btnRecepción);
         menuItems.add(btnInventario);
         menuItems.add(btnReportes);
         menuItems.add(btnPOS);
         menuItems.add(btnHistorial);
 
+        JPanel panelPerfil = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        panelPerfil.setBackground(Color.WHITE);
+        panelPerfil.setMaximumSize(new Dimension(ANCHO_MAX, 70));
+        
+        String inicial = nombreReal.length() > 0 ? nombreReal.substring(0, 1).toUpperCase() : "U";
+        JLabel lblAvatar = new JLabel("<html><div style='background-color:#1e293b; color:white; padding:8px; border-radius:50%; width:20px; text-align:center;'>" + inicial + "</div></html>");
+        JLabel lblInfoUser = new JLabel("<html><span style='color: #1e293b; font-weight: bold; font-size: 13px;'>" + nombreReal + "</span><br/><span style='color: #94a3b8; font-size: 11px;'>" + username + "@motorcorp.pe</span></html>");
+        
+        panelPerfil.add(lblAvatar);
+        panelPerfil.add(lblInfoUser);
+
         JButton btnCerrar = new JButton("Cerrar Sesión");
         btnCerrar.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnCerrar.setBackground(new Color(224, 43, 32));
-        btnCerrar.setForeground(Color.WHITE);
+        btnCerrar.setBackground(Color.WHITE);
+        btnCerrar.setForeground(new Color(214, 43, 40));
+        btnCerrar.setHorizontalAlignment(SwingConstants.LEFT);
         btnCerrar.setFocusPainted(false);
         btnCerrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnCerrar.putClientProperty("JButton.buttonType", "roundRect");
-        btnCerrar.setBorder(BorderFactory.createEmptyBorder(11, 15, 11, 15));
+        btnCerrar.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+        btnCerrar.setContentAreaFilled(false);
 
         btnCerrar.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(MouseEvent e) {
-                btnCerrar.setBackground(new Color(195, 30, 20));
-            }
+            public void mouseEntered(MouseEvent e) { btnCerrar.setForeground(new Color(185, 28, 28)); }
             @Override
-            public void mouseExited(MouseEvent e) {
-                btnCerrar.setBackground(new Color(224, 43, 32));
-            }
+            public void mouseExited(MouseEvent e) { btnCerrar.setForeground(new Color(214, 43, 40)); }
         });
 
-        JPanel panelBottom = new JPanel(new BorderLayout());
+        JPanel panelBottom = new JPanel();
+        panelBottom.setLayout(new BoxLayout(panelBottom, BoxLayout.Y_AXIS));
         panelBottom.setBackground(Color.WHITE);
-        panelBottom.setBorder(BorderFactory.createEmptyBorder(10, 14, 20, 14));
-        panelBottom.setMaximumSize(new Dimension(ANCHO_MAX, 70));
-        panelBottom.add(btnCerrar, BorderLayout.SOUTH);
+        panelBottom.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0));
+        panelBottom.setMaximumSize(new Dimension(ANCHO_MAX, 130));
+        panelBottom.add(panelPerfil);
+        panelBottom.add(btnCerrar);
 
         sidebar.add(panelLogoSidebar);
         sidebar.add(menuItems);
@@ -194,9 +196,14 @@ public class DashboardView extends JFrame {
         panelContenedor = new JPanel(cardLayout);
         panelContenedor.setBackground(new Color(248, 250, 252));
 
+        modelo.Vehiculo modeloVehiculo = new modelo.Vehiculo();
+        dao.VehiculoDAO vehiculoDAO = new dao.VehiculoDAO();
+        vistas.PanelRecepcion panelRecep = new vistas.PanelRecepcion();
+        controlador.RecepcionController controladorRecep = new controlador.RecepcionController(modeloVehiculo, vehiculoDAO, panelRecep);
+
         panelContenedor.add(new PanelDashboard(), "INICIO");
         panelContenedor.add(new PanelClientes(), "CLIENTES");
-        panelContenedor.add(new PanelTaller(), "COLA");
+        panelContenedor.add(panelRecep, "RECEPCION");
         panelContenedor.add(new PanelInventario(), "INVENTARIO");
         panelContenedor.add(new PanelReportes(), "REPORTES");
         panelContenedor.add(new PanelPOS(), "POS");
@@ -205,34 +212,44 @@ public class DashboardView extends JFrame {
         btnInicio.addActionListener(e -> {
             cardLayout.show(panelContenedor, "INICIO");
             marcarActivo(btnInicio);
+            actualizarTitulos("INICIO", "Bienvenido, " + nombreReal, "Resumen general del sistema");
         });
         btnClientes.addActionListener(e -> {
             cardLayout.show(panelContenedor, "CLIENTES");
             marcarActivo(btnClientes);
+            actualizarTitulos("REGISTRAR CLIENTE", "Registrar Cliente", "Formulario rápido");
         });
-        btnCola.addActionListener(e -> {
-            cardLayout.show(panelContenedor, "COLA");
-            marcarActivo(btnCola);
+        btnRecepción.addActionListener(e -> {
+            cardLayout.show(panelContenedor, "RECEPCION");
+            marcarActivo(btnRecepción);
+            actualizarTitulos("COLA DE ESPERA", "Cola de Espera", "Flujo de atención ordenado por prioridad");
         });
         btnInventario.addActionListener(e -> {
             cardLayout.show(panelContenedor, "INVENTARIO");
             marcarActivo(btnInventario);
+            actualizarTitulos("INVENTARIO", "Inventario Avanzado", "Gestión de repuestos y accesorios");
         });
         btnReportes.addActionListener(e -> {
             cardLayout.show(panelContenedor, "REPORTES");
             marcarActivo(btnReportes);
+            actualizarTitulos("REPORTES", "Módulo de Reportes", "Análisis y exportación de datos");
         });
         btnPOS.addActionListener(e -> {
             cardLayout.show(panelContenedor, "POS");
             marcarActivo(btnPOS);
+            actualizarTitulos("PUNTO DE VENTA", "Punto de Venta", "Registra productos y servicios rápidamente");
         });
         btnHistorial.addActionListener(e -> {
             cardLayout.show(panelContenedor, "HISTORIAL");
             marcarActivo(btnHistorial);
+            actualizarTitulos("HISTORIAL TALLER", "Historial Taller", "Gestiona el diagnóstico y avance del servicio");
         });
 
         btnCerrar.addActionListener(e -> {
-            new LoginView().setVisible(true);
+            vistas.LoginView vistaLogin = new vistas.LoginView();
+            dao.UsuarioDAO daoUsuario = new dao.UsuarioDAO();
+            new controlador.LoginController(vistaLogin, daoUsuario);
+            vistaLogin.setVisible(true);
             this.dispose();
         });
 
@@ -243,11 +260,16 @@ public class DashboardView extends JFrame {
         add(panelContenedor, BorderLayout.CENTER);
     }
 
+    private void actualizarTitulos(String ruta, String titulo, String subtitulo) {
+        lblRutaActual.setText("MOTORCORP / " + ruta);
+        lblTituloPagina.setText(titulo);
+        lblSubtituloPagina.setText(subtitulo);
+    }
+
     private void toggleSidebarAnimado() {
         if (animadorSidebar != null && animadorSidebar.isRunning()) {
             return;
         }
-
         final int targetWidth = sidebarVisible ? 0 : ANCHO_MAX;
         final int step = sidebarVisible ? -20 : 20;
 
@@ -263,11 +285,7 @@ public class DashboardView extends JFrame {
                 sidebar.setPreferredSize(new Dimension(anchoActual, 0));
                 sidebar.setVisible(anchoActual > 0);
                 sidebarVisible = !sidebarVisible;
-
-                if (!sidebarVisible) {
-                    lblLogoHeader.setVisible(true);
-                }
-
+                if (!sidebarVisible) { lblLogoHeader.setVisible(true); }
                 animadorSidebar.stop();
             } else {
                 sidebar.setPreferredSize(new Dimension(anchoActual, 0));
@@ -277,17 +295,16 @@ public class DashboardView extends JFrame {
             panelContenedor.revalidate();
             panelContenedor.repaint();
         });
-
         animadorSidebar.start();
     }
 
     private JButton crearBotonMenu(String texto) {
         JButton btn = new JButton(texto);
-        btn.setFont(new Font("Segoe UI Semibold", Font.PLAIN, 14));
+        btn.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setForeground(new Color(71, 85, 105));
         btn.setBackground(Color.WHITE);
-        btn.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        btn.setBorder(BorderFactory.createEmptyBorder(12, 25, 12, 20));
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.putClientProperty("JButton.buttonType", "roundRect");
@@ -295,18 +312,13 @@ public class DashboardView extends JFrame {
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                if (btn != botonSeleccionado) {
-                    btn.setBackground(new Color(241, 245, 249));
-                }
+                if (btn != botonSeleccionado) { btn.setBackground(new Color(248, 250, 252)); }
             }
             @Override
             public void mouseExited(MouseEvent e) {
-                if (btn != botonSeleccionado) {
-                    btn.setBackground(Color.WHITE);
-                }
+                if (btn != botonSeleccionado) { btn.setBackground(Color.WHITE); }
             }
         });
-
         return btn;
     }
 
@@ -314,11 +326,11 @@ public class DashboardView extends JFrame {
         if (botonSeleccionado != null) {
             botonSeleccionado.setBackground(Color.WHITE);
             botonSeleccionado.setForeground(new Color(71, 85, 105));
-            botonSeleccionado.setFont(new Font("Segoe UI Semibold", Font.PLAIN, 14));
+            botonSeleccionado.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         }
         botonSeleccionado = btn;
         botonSeleccionado.setBackground(new Color(254, 242, 242));
-        botonSeleccionado.setForeground(new Color(224, 43, 32));
-        botonSeleccionado.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        botonSeleccionado.setForeground(new Color(214, 43, 40));
+        botonSeleccionado.setFont(new Font("Segoe UI", Font.BOLD, 15));
     }
 }
