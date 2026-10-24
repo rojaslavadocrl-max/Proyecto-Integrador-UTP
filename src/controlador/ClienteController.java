@@ -11,7 +11,6 @@ package controlador;
 import dao.ClienteDAO;
 import modelo.Cliente;
 import vistas.PanelClientes;
-import org.apache.commons.lang3.StringUtils;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -35,6 +34,7 @@ public class ClienteController implements ActionListener {
         this.vista.getBtnRegistrar().addActionListener(this);
         this.vista.getBtnLimpiar().addActionListener(this);
         this.vista.getBtnEliminar().addActionListener(this);
+        this.vista.getBtnEditar().addActionListener(this); // Botón de Editar recuperado
         this.vista.getBtnDiagnosticar().addActionListener(this);
 
         this.vista.getTxtBuscarDni().addKeyListener(new KeyAdapter() {
@@ -53,7 +53,7 @@ public class ClienteController implements ActionListener {
                     vista.getTxtNombres().setText(vista.getTablaClientes().getValueAt(fila, 1).toString());
                     vista.getTxtTelefono().setText(vista.getTablaClientes().getValueAt(fila, 2).toString());
                     vista.getTxtCorreo().setText(vista.getTablaClientes().getValueAt(fila, 3).toString());
-                    vista.getTxtDni().setEnabled(false); // Bloqueamos el DNI para no editarlo accidentalmente
+                    vista.getTxtDni().setEnabled(false);
                 }
             }
         });
@@ -69,6 +69,8 @@ public class ClienteController implements ActionListener {
             limpiarCampos();
         } else if (e.getSource() == vista.getBtnEliminar()) {
             eliminarCliente();
+        } else if (e.getSource() == vista.getBtnEditar()) {
+            editarCliente();
         } else if (e.getSource() == vista.getBtnDiagnosticar()) {
             diagnosticarCliente();
         }
@@ -80,11 +82,17 @@ public class ClienteController implements ActionListener {
         String telefono = vista.getTxtTelefono().getText().trim();
         String correo = vista.getTxtCorreo().getText().trim();
 
+        if (!vista.getTxtDni().isEnabled()) {
+            JOptionPane.showMessageDialog(vista, "Para guardar un cliente nuevo, primero presiona Limpiar.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         if (dni.isEmpty() || nombres.isEmpty() || telefono.isEmpty()) {
             JOptionPane.showMessageDialog(vista, "El DNI, Nombres y Teléfono son obligatorios.");
             return;
         }
-        if (dni.length() != 8 || !StringUtils.isNumeric(dni)) {
+        
+        if (dni.length() != 8 || !dni.matches("\\d+")) {
              JOptionPane.showMessageDialog(vista, "El DNI debe tener exactamente 8 números.");
              return;
         }
@@ -92,7 +100,7 @@ public class ClienteController implements ActionListener {
             JOptionPane.showMessageDialog(vista, "Nombre inválido.");
             return;
         }
-        if (telefono.length() != 9 || !StringUtils.isNumeric(telefono) || !telefono.startsWith("9")) {
+        if (telefono.length() != 9 || !telefono.matches("\\d+") || !telefono.startsWith("9")) {
             JOptionPane.showMessageDialog(vista, "Celular inválido.");
             return;
         }
@@ -107,9 +115,43 @@ public class ClienteController implements ActionListener {
         }
     }
 
+    private void editarCliente() {
+        String dni = vista.getTxtDni().getText().trim();
+        String nombres = vista.getTxtNombres().getText().trim();
+        String telefono = vista.getTxtTelefono().getText().trim();
+        String correo = vista.getTxtCorreo().getText().trim();
+
+        if (dni.isEmpty() || vista.getTxtDni().isEnabled()) {
+            JOptionPane.showMessageDialog(vista, "Seleccione un cliente de la tabla para editar sus datos.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (nombres.isEmpty() || telefono.isEmpty()) {
+            JOptionPane.showMessageDialog(vista, "Nombres y Teléfono son obligatorios.");
+            return;
+        }
+        if (nombres.length() < 3 || !nombres.matches("^[A-Za-záéíóúÁÉÍÓÚñÑ ]+$")) {
+            JOptionPane.showMessageDialog(vista, "Nombre inválido.");
+            return;
+        }
+        if (telefono.length() != 9 || !telefono.matches("\\d+") || !telefono.startsWith("9")) {
+            JOptionPane.showMessageDialog(vista, "Celular inválido.");
+            return;
+        }
+
+        Cliente cl = new Cliente(0, dni, nombres, telefono, correo);
+        if (dao.actualizarCliente(cl)) {
+            JOptionPane.showMessageDialog(vista, "Datos del cliente actualizados.");
+            limpiarCampos();
+            listarClientesEnTabla();
+        } else {
+            JOptionPane.showMessageDialog(vista, "Error al actualizar los datos.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void eliminarCliente() {
         String dni = vista.getTxtDni().getText().trim();
-        if (dni.isEmpty()) {
+        if (dni.isEmpty() || vista.getTxtDni().isEnabled()) {
             JOptionPane.showMessageDialog(vista, "Seleccione un cliente de la tabla para eliminar.");
             return;
         }
@@ -166,7 +208,7 @@ public class ClienteController implements ActionListener {
 
     private void limpiarCampos() {
         vista.getTxtDni().setText("");
-        vista.getTxtDni().setEnabled(true);
+        vista.getTxtDni().setEnabled(true); 
         vista.getTxtNombres().setText("");
         vista.getTxtTelefono().setText("");
         vista.getTxtCorreo().setText("");

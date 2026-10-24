@@ -17,6 +17,7 @@ import java.util.List;
 import modelo.Vehiculo;
 
 public class VehiculoDAO {
+
     Conexion con = new Conexion();
     Connection cn;
     PreparedStatement ps;
@@ -34,11 +35,16 @@ public class VehiculoDAO {
             ps.setString(5, v.getMotivoIngreso());
             ps.execute();
             return true;
-        } catch (SQLException e) {
-            System.out.println("Error al registrar vehículo: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Error registrar: " + e.getMessage());
             return false;
         } finally {
-            try { if (cn != null) cn.close(); } catch (SQLException e) { }
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (Exception e) {
+            }
         }
     }
 
@@ -46,7 +52,7 @@ public class VehiculoDAO {
         String sql = "SELECT * FROM vehiculos WHERE estado = 'Pendiente' ORDER BY fecha_registro ASC";
         return obtenerLista(sql);
     }
-    
+
     public List<Vehiculo> buscarVehiculo(String texto) {
         String sql = "SELECT * FROM vehiculos WHERE (placa LIKE '%" + texto + "%' OR dni_cliente LIKE '%" + texto + "%') AND estado = 'Pendiente' ORDER BY fecha_registro ASC";
         return obtenerLista(sql);
@@ -66,19 +72,23 @@ public class VehiculoDAO {
                 v.setDniCliente(rs.getString("dni_cliente"));
                 v.setMotivoIngreso(rs.getString("motivo_ingreso"));
                 v.setEstado(rs.getString("estado"));
-                // Extraemos solo la hora y fecha limpia
                 String fecha = rs.getString("fecha_registro");
-                v.setFechaRegistro(fecha != null ? fecha.substring(0, 16) : ""); 
+                v.setFechaRegistro(fecha != null ? fecha.substring(0, 16) : "");
                 lista.add(v);
             }
         } catch (SQLException e) {
             System.out.println("Error al listar vehículos: " + e.getMessage());
         } finally {
-            try { if (cn != null) cn.close(); } catch (SQLException e) { }
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (SQLException e) {
+            }
         }
         return lista;
     }
-    
+
     public boolean eliminarVehiculo(String placa) {
         String sql = "DELETE FROM vehiculos WHERE placa = ?";
         try {
@@ -91,7 +101,33 @@ public class VehiculoDAO {
             System.out.println("Error al eliminar vehículo: " + e.getMessage());
             return false;
         } finally {
-            try { if (cn != null) cn.close(); } catch (SQLException e) { }
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (SQLException e) {
+            }
+        }
+    }
+
+    public boolean enviarATaller(String placa) {
+        String sql = "UPDATE vehiculos SET estado = 'En Taller' WHERE placa = ?";
+        try {
+            cn = con.conectar();
+            ps = cn.prepareStatement(sql);
+            ps.setString(1, placa);
+            ps.execute();
+            return true;
+        } catch (Exception e) {
+            System.out.println("Error al enviar a taller: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (Exception e) {
+            }
         }
     }
 }

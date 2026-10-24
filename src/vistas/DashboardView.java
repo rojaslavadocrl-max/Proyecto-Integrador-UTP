@@ -212,14 +212,17 @@ public class DashboardView extends JFrame {
         panelContenedor.add(new PanelInventario(), "INVENTARIO");
         panelContenedor.add(new PanelReportes(), "REPORTES");
         panelContenedor.add(new PanelPOS(), "POS");
-        panelContenedor.add(new PanelHistorial(), "HISTORIAL");
+        PanelHistorial panelHis = new PanelHistorial();
+        dao.HistorialDAO daoHis = new dao.HistorialDAO();
+        new controlador.HistorialController(panelHis, daoHis);
+        panelContenedor.add(panelHis, "HISTORIAL");
 
         btnInicio.addActionListener(e -> {
             cardLayout.show(panelContenedor, "INICIO");
             marcarActivo(btnInicio);
             actualizarTitulos("INICIO", "Bienvenido, " + nombreReal, "Resumen general del sistema");
         });
-        
+
         btnClientes.addActionListener(e -> {
             CardLayout cl = (CardLayout) panelContenedor.getLayout();
 
@@ -229,12 +232,12 @@ public class DashboardView extends JFrame {
 
             panelContenedor.add(panelC, "CLIENTES");
             cl.show(panelContenedor, "CLIENTES");
-            
+
             // ¡AQUÍ ESTABAN LAS DOS LÍNEAS QUE FALTABAN!
             marcarActivo(btnClientes);
             actualizarTitulos("CLIENTES", "Gestión de Clientes", "Administra la información y el historial de tus clientes");
         });
-        
+
         btnRecepción.addActionListener(e -> {
             cardLayout.show(panelContenedor, "RECEPCION");
             marcarActivo(btnRecepción);

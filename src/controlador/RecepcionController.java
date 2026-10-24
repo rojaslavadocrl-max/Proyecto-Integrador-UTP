@@ -60,7 +60,7 @@ public class RecepcionController implements ActionListener {
             public void mouseClicked(MouseEvent e) {
                 int fila = vista.getTablaVehiculos().rowAtPoint(e.getPoint());
                 if (fila > -1) {
-                    vista.getTxtPlaca().setText(vista.getTablaVehiculos().getValueAt(fila, 0).toString().split(" ")[0]); // Extraemos solo placa
+                    vista.getTxtPlaca().setText(vista.getTablaVehiculos().getValueAt(fila, 0).toString().split(" ")[0]); 
                     vista.getTxtPlaca().setEnabled(false);
                 }
             }
@@ -72,15 +72,14 @@ public class RecepcionController implements ActionListener {
     private void buscarClientePorDniRapido() {
         String dni = vista.getTxtDniCliente().getText().trim();
         if (dni.length() == 8) {
-            ClienteDAO clienteDAO = new ClienteDAO(); // Instanciamos el DAO de clientes
+            ClienteDAO clienteDAO = new ClienteDAO(); 
             List<Cliente> clientes = clienteDAO.buscarClientePorDni(dni);
             boolean encontrado = false;
 
             for (Cliente c : clientes) {
                 if (c.getDni().equals(dni)) {
-                    vista.getTxtNombreCliente().setText(c.getNombres()); // Autocompleta el nombre
+                    vista.getTxtNombreCliente().setText(c.getNombres()); 
                     encontrado = true;
-                    // Saltamos automáticamente a la caja de Placa
                     vista.getTxtPlaca().requestFocus();
                     break;
                 }
@@ -150,11 +149,23 @@ public class RecepcionController implements ActionListener {
 
     private void atenderVehiculo() {
         String placa = vista.getTxtPlaca().getText().trim();
+        
         if (placa.isEmpty() || vista.getTxtPlaca().isEnabled()) {
-            JOptionPane.showMessageDialog(vista, "Seleccione un vehículo de la tabla para pasarlo al taller.");
+            JOptionPane.showMessageDialog(vista, "Seleccione un vehículo de la tabla de Cola de Espera primero.", "Atención", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        JOptionPane.showMessageDialog(vista, "<html><h3>¡Pase a Taller!</h3><p>Placa: <b>" + placa + "</b></p><br><b>Estará disponible al iniciar el módulo de Historial Taller.</b></html>", "Diagnóstico", JOptionPane.INFORMATION_MESSAGE);
+
+        int confirmar = JOptionPane.showConfirmDialog(vista, "¿Desea ingresar el vehículo con placa " + placa + " al Taller para su diagnóstico?", "Ingreso a Taller", JOptionPane.YES_NO_OPTION);
+        
+        if (confirmar == JOptionPane.YES_OPTION) {
+            if (dao.enviarATaller(placa)) {
+                JOptionPane.showMessageDialog(vista, "¡Vehículo enviado al Taller exitosamente!");
+                limpiarCampos(); 
+                listarVehiculos();
+            } else {
+                JOptionPane.showMessageDialog(vista, "Error al enviar el vehículo al taller. Asegúrate de tener el método enviarATaller en tu DAO.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     private void listarVehiculos() {
