@@ -204,14 +204,20 @@ public class DashboardView extends JFrame {
         modelo.Vehiculo modeloVehiculo = new modelo.Vehiculo();
         dao.VehiculoDAO vehiculoDAO = new dao.VehiculoDAO();
         vistas.PanelRecepcion panelRecep = new vistas.PanelRecepcion();
-        controlador.RecepcionController controladorRecep = new controlador.RecepcionController(modeloVehiculo, vehiculoDAO, panelRecep);
+        new controlador.RecepcionController(modeloVehiculo, vehiculoDAO, panelRecep);
 
         panelContenedor.add(new PanelDashboard(), "INICIO");
         panelContenedor.add(new PanelClientes(), "CLIENTES");
         panelContenedor.add(panelRecep, "RECEPCION");
-        panelContenedor.add(new PanelInventario(), "INVENTARIO");
+        
+        PanelInventario panelInv = new PanelInventario();
+        dao.InventarioDAO daoInv = new dao.InventarioDAO();
+        new controlador.InventarioController(panelInv, daoInv);
+        panelContenedor.add(panelInv, "INVENTARIO");
+
         panelContenedor.add(new PanelReportes(), "REPORTES");
         panelContenedor.add(new PanelPOS(), "POS");
+        
         PanelHistorial panelHis = new PanelHistorial();
         dao.HistorialDAO daoHis = new dao.HistorialDAO();
         new controlador.HistorialController(panelHis, daoHis);
@@ -225,7 +231,6 @@ public class DashboardView extends JFrame {
 
         btnClientes.addActionListener(e -> {
             CardLayout cl = (CardLayout) panelContenedor.getLayout();
-
             PanelClientes panelC = new PanelClientes();
             dao.ClienteDAO daoC = new dao.ClienteDAO();
             new controlador.ClienteController(panelC, daoC);
@@ -233,7 +238,6 @@ public class DashboardView extends JFrame {
             panelContenedor.add(panelC, "CLIENTES");
             cl.show(panelContenedor, "CLIENTES");
 
-            // ¡AQUÍ ESTABAN LAS DOS LÍNEAS QUE FALTABAN!
             marcarActivo(btnClientes);
             actualizarTitulos("CLIENTES", "Gestión de Clientes", "Administra la información y el historial de tus clientes");
         });
@@ -243,21 +247,34 @@ public class DashboardView extends JFrame {
             marcarActivo(btnRecepción);
             actualizarTitulos("COLA DE ESPERA", "Cola de Espera", "Flujo de atención ordenado por prioridad");
         });
+
         btnInventario.addActionListener(e -> {
-            cardLayout.show(panelContenedor, "INVENTARIO");
+            CardLayout cl = (CardLayout) panelContenedor.getLayout();
+            
+            // Recargamos el inventario dinámicamente al hacer clic para mantenerlo actualizado
+            PanelInventario panelInventarioDinamico = new PanelInventario();
+            dao.InventarioDAO daoInventarioDinamico = new dao.InventarioDAO();
+            new controlador.InventarioController(panelInventarioDinamico, daoInventarioDinamico);
+
+            panelContenedor.add(panelInventarioDinamico, "INVENTARIO");
+            cl.show(panelContenedor, "INVENTARIO");
+
             marcarActivo(btnInventario);
             actualizarTitulos("INVENTARIO", "Inventario Avanzado", "Gestión de repuestos y accesorios");
         });
+
         btnReportes.addActionListener(e -> {
             cardLayout.show(panelContenedor, "REPORTES");
             marcarActivo(btnReportes);
             actualizarTitulos("REPORTES", "Módulo de Reportes", "Análisis y exportación de datos");
         });
+
         btnPOS.addActionListener(e -> {
             cardLayout.show(panelContenedor, "POS");
             marcarActivo(btnPOS);
             actualizarTitulos("PUNTO DE VENTA", "Punto de Venta", "Registra productos y servicios rápidamente");
         });
+
         btnHistorial.addActionListener(e -> {
             cardLayout.show(panelContenedor, "HISTORIAL");
             marcarActivo(btnHistorial);

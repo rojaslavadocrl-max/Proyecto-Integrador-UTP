@@ -191,9 +191,12 @@ public class HistorialController implements ActionListener {
         for (Servicio s : dao.listarServicios()) {
             if (s.getTipo().equalsIgnoreCase("Servicio")) {
                 modServ.addRow(new Object[]{false, s.getDescripcion(), s.getCosto(), s.getId()});
-            } else {
-                modRep.addRow(new Object[]{false, s.getDescripcion(), s.getCosto(), s.getId()});
             }
+        }
+
+        List<String[]> repuestosInv = dao.listarRepuestosInventario();
+        for (String[] r : repuestosInv) {
+            modRep.addRow(new Object[]{false, r[1], Double.parseDouble(r[2]), Integer.parseInt(r[0])});
         }
     }
 
@@ -217,18 +220,17 @@ public class HistorialController implements ActionListener {
     }
 
     private void gestionarCatalogo() {
-        String[] opciones = {"Agregar Nuevo", "Editar Seleccionado", "Eliminar Seleccionado", "Cancelar"};
-        int seleccion = JOptionPane.showOptionDialog(vista, "¿Qué desea hacer con el catálogo?", "Administrar Precios", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
+        String[] opciones = {"Agregar Servicio", "Editar Seleccionado", "Eliminar Seleccionado", "Cancelar"};
+        int seleccion = JOptionPane.showOptionDialog(vista, "¿Qué desea hacer con el catálogo de servicios?", "Administrar Servicios", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
 
         if (seleccion == 0) {
-            javax.swing.JTextField txtTipo = new javax.swing.JTextField("Servicio");
             javax.swing.JTextField txtDesc = new javax.swing.JTextField();
             javax.swing.JTextField txtCosto = new javax.swing.JTextField();
-            Object[] form = {"Escriba 'Servicio' o 'Repuesto':", txtTipo, "Descripción del Item:", txtDesc, "Costo (S/):", txtCosto};
+            Object[] form = {"Descripción del Servicio:", txtDesc, "Costo (S/):", txtCosto};
 
-            if (JOptionPane.showConfirmDialog(vista, form, "Agregar", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+            if (JOptionPane.showConfirmDialog(vista, form, "Agregar Servicio", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 try {
-                    dao.registrarServicio(new Servicio(0, txtTipo.getText(), txtDesc.getText(), Double.parseDouble(txtCosto.getText())));
+                    dao.registrarServicio(new Servicio(0, "Servicio", txtDesc.getText(), Double.parseDouble(txtCosto.getText())));
                     cargarCatalogosSeparados();
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(vista, "Costo inválido.");
@@ -238,46 +240,33 @@ public class HistorialController implements ActionListener {
         }
 
         if (seleccion == 1 || seleccion == 2) {
-            JTable tablaObjetivo = null;
             int fila = vista.getTablaServicios().getSelectedRow();
-            if (fila != -1) {
-                tablaObjetivo = vista.getTablaServicios();
-            } else {
-                fila = vista.getTablaRepuestos().getSelectedRow();
-                if (fila != -1) {
-                    tablaObjetivo = vista.getTablaRepuestos();
-                }
-            }
-
-            if (tablaObjetivo == null) {
-                JOptionPane.showMessageDialog(vista, "Para Editar o Eliminar, primero haga clic en un servicio o repuesto de la tabla.");
+            if (fila == -1) {
+                JOptionPane.showMessageDialog(vista, "Para Editar o Eliminar, primero haga clic en un servicio de la tabla.");
                 return;
             }
 
-            int id = Integer.parseInt(tablaObjetivo.getValueAt(fila, 3).toString());
-            String desc = tablaObjetivo.getValueAt(fila, 1).toString();
-            String costo = tablaObjetivo.getValueAt(fila, 2).toString();
+            int id = Integer.parseInt(vista.getTablaServicios().getValueAt(fila, 3).toString());
+            String desc = vista.getTablaServicios().getValueAt(fila, 1).toString();
+            String costo = vista.getTablaServicios().getValueAt(fila, 2).toString();
 
             if (seleccion == 1) {
                 javax.swing.JTextField txtDesc = new javax.swing.JTextField(desc);
                 javax.swing.JTextField txtCosto = new javax.swing.JTextField(costo);
                 Object[] form = {"Descripción:", txtDesc, "Costo (S/):", txtCosto};
-                if (JOptionPane.showConfirmDialog(vista, form, "Editar", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+                if (JOptionPane.showConfirmDialog(vista, form, "Editar Servicio", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                     try {
-                        String tipo = tablaObjetivo == vista.getTablaServicios() ? "Servicio" : "Repuesto";
-                        dao.actualizarServicio(new Servicio(id, tipo, txtDesc.getText(), Double.parseDouble(txtCosto.getText())));
+                        dao.actualizarServicio(new Servicio(id, "Servicio", txtDesc.getText(), Double.parseDouble(txtCosto.getText())));
                         cargarCatalogosSeparados();
-                    } catch (Exception ex) {
-                    }
+                    } catch (Exception ex) {}
                 }
             } else {
-                if (JOptionPane.showConfirmDialog(vista, "¿Eliminar este item?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                if (JOptionPane.showConfirmDialog(vista, "¿Eliminar este servicio?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                     dao.eliminarServicio(id);
                     cargarCatalogosSeparados();
                 }
             }
             vista.getTablaServicios().clearSelection();
-            vista.getTablaRepuestos().clearSelection();
         }
     }
 
@@ -312,24 +301,29 @@ public class HistorialController implements ActionListener {
                 }
             }
 
+            dao.InventarioDAO invDao = new dao.InventarioDAO();
             if (vista.getChkUsarRepuesto().isSelected()) {
                 DefaultTableModel mRep = (DefaultTableModel) vista.getTablaRepuestos().getModel();
                 for (int i = 0; i < mRep.getRowCount(); i++) {
-                    if ((boolean) mRep.getValueAt(i, 0)) {
+                    Boolean seleccionado = (Boolean) mRep.getValueAt(i, 0);
+                    if (seleccionado != null && seleccionado) {
                         total += Double.parseDouble(mRep.getValueAt(i, 2).toString());
                         detalle.append("📦 ").append(mRep.getValueAt(i, 1)).append(" (S/").append(mRep.getValueAt(i, 2)).append(")<br>");
                         marcados++;
+
+                        int idProducto = Integer.parseInt(mRep.getValueAt(i, 3).toString());
+                        invDao.actualizarStock(idProducto, -1);
                     }
                 }
             }
 
             if (marcados == 0) {
-                JOptionPane.showMessageDialog(vista, "Seleccione al menos un servicio.");
+                JOptionPane.showMessageDialog(vista, "Seleccione al menos un servicio o repuesto.");
                 return;
             }
 
             dao.facturarVehiculo(placa, mecanico, obs, detalle.toString(), total);
-            JOptionPane.showMessageDialog(vista, "<html><h3>¡Vehículo Completado!</h3><p>Trabajo registrado y finalizado exitosamente.</p></html>");
+            JOptionPane.showMessageDialog(vista, "<html><h3>¡Vehículo Completado!</h3><p>Trabajo registrado, stock actualizado y finalizado exitosamente.</p></html>");
         } else {
             dao.actualizarAvance(placa, estado, mecanico, obs);
             JOptionPane.showMessageDialog(vista, "Avance guardado.");
@@ -341,19 +335,22 @@ public class HistorialController implements ActionListener {
     private void filtrarProductos() {
         String texto = vista.getTxtBuscarProducto().getText();
         
-        javax.swing.table.TableRowSorter<DefaultTableModel> sorterServ = new javax.swing.table.TableRowSorter<>((DefaultTableModel) vista.getTablaServicios().getModel());
-        vista.getTablaServicios().setRowSorter(sorterServ);
-        
-        javax.swing.table.TableRowSorter<DefaultTableModel> sorterRep = new javax.swing.table.TableRowSorter<>((DefaultTableModel) vista.getTablaRepuestos().getModel());
-        vista.getTablaRepuestos().setRowSorter(sorterRep);
-        
-        if (texto.trim().isEmpty()) {
-            sorterServ.setRowFilter(null);
-            sorterRep.setRowFilter(null);
-        } else {
-            javax.swing.RowFilter<DefaultTableModel, Object> rf = javax.swing.RowFilter.regexFilter("(?i)" + texto, 1);
-            sorterServ.setRowFilter(rf);
-            sorterRep.setRowFilter(rf);
+        DefaultTableModel modServ = (DefaultTableModel) vista.getTablaServicios().getModel();
+        DefaultTableModel modRep = (DefaultTableModel) vista.getTablaRepuestos().getModel();
+        modServ.setRowCount(0);
+        modRep.setRowCount(0);
+
+        for (Servicio s : dao.listarServicios()) {
+            if (s.getTipo().equalsIgnoreCase("Servicio") && (texto.isEmpty() || s.getDescripcion().toLowerCase().contains(texto.toLowerCase()))) {
+                modServ.addRow(new Object[]{false, s.getDescripcion(), s.getCosto(), s.getId()});
+            }
+        }
+
+        List<String[]> repuestosInv = dao.listarRepuestosInventario();
+        for (String[] r : repuestosInv) {
+            if (texto.isEmpty() || r[1].toLowerCase().contains(texto.toLowerCase())) {
+                modRep.addRow(new Object[]{false, r[1], Double.parseDouble(r[2]), Integer.parseInt(r[0])});
+            }
         }
     }
 }

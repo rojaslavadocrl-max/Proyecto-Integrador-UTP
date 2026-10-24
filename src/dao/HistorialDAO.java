@@ -47,30 +47,24 @@ public class HistorialDAO {
         return lista;
     }
 
-    public List<Servicio> listarServicios() {
-        List<Servicio> lista = new ArrayList<>();
-        String sql = "SELECT * FROM servicios_catalogo WHERE estado = 'Activo'";
+    public List<String[]> listarRepuestosInventario() {
+        List<String[]> lista = new ArrayList<>();
+        String sql = "SELECT id, nombre, precio_venta FROM inventario ORDER BY nombre ASC";
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
             rs = ps.executeQuery();
             while (rs.next()) {
-                lista.add(new Servicio(
-                        rs.getInt("id_servicio"),
-                        rs.getString("tipo"),
-                        rs.getString("descripcion"),
-                        rs.getDouble("costo")
-                ));
+                lista.add(new String[]{
+                    String.valueOf(rs.getInt("id")),
+                    rs.getString("nombre"),
+                    String.valueOf(rs.getDouble("precio_venta"))
+                });
             }
         } catch (Exception e) {
-            System.out.println("Error al listar servicios: " + e.getMessage());
+            System.out.println("Error listar repuestos inventario: " + e.getMessage());
         } finally {
-            try {
-                if (cn != null) {
-                    cn.close();
-                }
-            } catch (Exception e) {
-            }
+            try { if (cn != null) cn.close(); } catch (Exception e) {}
         }
         return lista;
     }
@@ -111,7 +105,6 @@ public class HistorialDAO {
         return lista;
     }
 
-    // EL MÉTODO QUE FALTABA
     public boolean actualizarAvance(String placa, String estado, String mecanico, String observaciones) {
         String sql = "UPDATE vehiculos SET estado = ?, mecanico = ?, observaciones = ? WHERE placa = ?";
         try {
@@ -252,4 +245,30 @@ public class HistorialDAO {
         }
         return lista;
     }
+    
+    // 1. Extraer el catálogo de servicios normales
+    public List<Servicio> listarServicios() {
+        List<Servicio> lista = new ArrayList<>();
+        String sql = "SELECT * FROM servicios_catalogo WHERE estado = 'Activo'";
+        try {
+            cn = con.conectar();
+            ps = cn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                lista.add(new Servicio(
+                    rs.getInt("id_servicio"), 
+                    rs.getString("tipo"), 
+                    rs.getString("descripcion"), 
+                    rs.getDouble("costo")
+                ));
+            }
+        } catch (Exception e) {
+            System.out.println("Error al listar servicios: " + e.getMessage());
+        } finally {
+            try { if (cn != null) cn.close(); } catch (Exception e) { }
+        }
+        return lista;
+    }
+
+
 }
