@@ -250,8 +250,6 @@ public class DashboardView extends JFrame {
 
         btnInventario.addActionListener(e -> {
             CardLayout cl = (CardLayout) panelContenedor.getLayout();
-            
-            // Recargamos el inventario dinámicamente al hacer clic para mantenerlo actualizado
             PanelInventario panelInventarioDinamico = new PanelInventario();
             dao.InventarioDAO daoInventarioDinamico = new dao.InventarioDAO();
             new controlador.InventarioController(panelInventarioDinamico, daoInventarioDinamico);
@@ -264,9 +262,14 @@ public class DashboardView extends JFrame {
         });
 
         btnReportes.addActionListener(e -> {
-            cardLayout.show(panelContenedor, "REPORTES");
+            CardLayout cl = (CardLayout) panelContenedor.getLayout();
+            
+            PanelReportes panelReportesDinamico = new PanelReportes();
+            panelContenedor.add(panelReportesDinamico, "REPORTES");
+            cl.show(panelContenedor, "REPORTES");
+
             marcarActivo(btnReportes);
-            actualizarTitulos("REPORTES", "Módulo de Reportes", "Análisis y exportación de datos");
+            actualizarTitulos("REPORTES", "Módulo de Reportes", "Análisis y exportación de datos financieros");
         });
 
         btnPOS.addActionListener(e -> {
