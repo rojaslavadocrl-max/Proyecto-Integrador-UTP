@@ -2,6 +2,8 @@ package vistas;
 
 import dao.ReportesDAO;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -12,6 +14,7 @@ public class PanelReportes extends JPanel {
     private JTable tablaReporte;
     private JLabel lblIngresosVal;
     private JLabel lblServiciosVal;
+    private JComboBox<String> cbFiltroTiempo;
     private ReportesDAO dao;
 
     public PanelReportes() {
@@ -31,7 +34,7 @@ public class PanelReportes extends JPanel {
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
         lblTitulo.setForeground(new Color(15, 23, 42));
 
-        JLabel lblSubtitulo = new JLabel("Resumen de ingresos, servicios facturados y auditoría del taller.");
+        JLabel lblSubtitulo = new JLabel("Resumen de ingresos del taller y ventas de mostrador.");
         lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblSubtitulo.setForeground(new Color(100, 116, 139));
 
@@ -41,17 +44,24 @@ public class PanelReportes extends JPanel {
         panelTitulos.add(lblSubtitulo);
         panelHeader.add(panelTitulos, BorderLayout.WEST);
 
-        JButton btnActualizar = new JButton("🔄 Actualizar Datos");
+        JPanel panelFiltros = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        panelFiltros.setBackground(new Color(248, 250, 252));
+
+        JLabel lblFiltro = new JLabel("📅 Filtrar por:");
+        cbFiltroTiempo = new JComboBox<>(new String[]{"Historial Completo", "Hoy", "Esta Semana", "Este Mes"});
+        cbFiltroTiempo.addActionListener(e -> cargarDatosReporte());
+
+        JButton btnActualizar = new JButton("🔄 Actualizar");
         btnActualizar.setBackground(new Color(59, 130, 246));
         btnActualizar.setForeground(Color.WHITE);
         btnActualizar.setFocusPainted(false);
         btnActualizar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnActualizar.addActionListener(e -> cargarDatosReporte());
-        
-        JPanel panelBtn = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        panelBtn.setBackground(new Color(248, 250, 252));
-        panelBtn.add(btnActualizar);
-        panelHeader.add(panelBtn, BorderLayout.EAST);
+
+        panelFiltros.add(lblFiltro);
+        panelFiltros.add(cbFiltroTiempo);
+        panelFiltros.add(btnActualizar);
+        panelHeader.add(panelFiltros, BorderLayout.EAST);
 
         add(panelHeader, BorderLayout.NORTH);
 
@@ -62,12 +72,12 @@ public class PanelReportes extends JPanel {
         lblIngresosVal = new JLabel("S/ 0.00");
         lblServiciosVal = new JLabel("0");
 
-        panelTarjetas.add(crearTarjeta("Ingresos Totales Facturados", lblIngresosVal, new Color(16, 185, 129)));
-        panelTarjetas.add(crearTarjeta("Total Órdenes Completadas", lblServiciosVal, new Color(59, 130, 246)));
+        panelTarjetas.add(crearTarjeta("Ingresos Totales (Taller + Mostrador)", lblIngresosVal, new Color(16, 185, 129)));
+        panelTarjetas.add(crearTarjeta("Total Transacciones / Órdenes", lblServiciosVal, new Color(59, 130, 246)));
 
         tablaReporte = new JTable(new DefaultTableModel(
             new Object[][]{},
-            new String[]{"Placa Vehículo", "Mecánico Asignado", "Detalle de Servicios y Repuestos", "Costo Total", "Fecha de Salida"}
+            new String[]{"Tipo / Placa Operación", "Responsable / Caja", "Detalle de Servicios y Productos", "Costo Total", "Fecha de Registro", "ObsOculta"}
         ) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         });
@@ -76,6 +86,20 @@ public class PanelReportes extends JPanel {
         tablaReporte.setShowVerticalLines(false);
         tablaReporte.setSelectionBackground(new Color(241, 245, 249));
         tablaReporte.setSelectionForeground(new Color(15, 23, 42));
+
+        tablaReporte.getColumnModel().getColumn(5).setMinWidth(0);
+        tablaReporte.getColumnModel().getColumn(5).setMaxWidth(0);
+        tablaReporte.getColumnModel().getColumn(5).setWidth(0);
+
+        tablaReporte.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int fila = tablaReporte.getSelectedRow();
+                if (fila != -1) {
+                    mostrarEspecificacionesReporte(fila);
+                }
+            }
+        });
 
         JScrollPane scrollTabla = new JScrollPane(tablaReporte);
         scrollTabla.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240)));
@@ -124,8 +148,14 @@ public class PanelReportes extends JPanel {
     }
 
     private void cargarDatosReporte() {
-        double ingresos = dao.getTotalIngresos();
-        int servicios = dao.getTotalServiciosRealizados();
+        String seleccionFiltro = cbFiltroTiempo.getSelectedItem().toString();
+        String parametroDb = "Todo";
+        if (seleccionFiltro.equals("Hoy")) parametroDb = "Hoy";
+        else if (seleccionFiltro.equals("Esta Semana")) parametroDb = "Semana";
+        else if (seleccionFiltro.equals("Este Mes")) parametroDb = "Mes";
+
+        double ingresos = dao.getTotalIngresos(parametroDb);
+        int servicios = dao.getTotalServiciosRealizados(parametroDb);
 
         lblIngresosVal.setText(String.format("S/ %,.2f", ingresos));
         lblServiciosVal.setText(String.valueOf(servicios));
@@ -133,9 +163,28 @@ public class PanelReportes extends JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tablaReporte.getModel();
         modelo.setRowCount(0);
         
-        List<String[]> lista = dao.listarReporteTrabajos();
+        List<String[]> lista = dao.listarReporteTrabajos(parametroDb);
         for (String[] r : lista) {
-            modelo.addRow(new Object[]{r[0], r[1], r[2], r[3], r[4]});
+            modelo.addRow(new Object[]{r[0], r[1], r[2], r[3], r[4], r[5]});
         }
+    }
+
+    private void mostrarEspecificacionesReporte(int fila) {
+        String operacion = tablaReporte.getValueAt(fila, 0).toString();
+        String responsable = tablaReporte.getValueAt(fila, 1).toString();
+        String detalle = tablaReporte.getValueAt(fila, 2).toString();
+        String costo = tablaReporte.getValueAt(fila, 3).toString();
+        String fecha = tablaReporte.getValueAt(fila, 4).toString();
+        String obs = tablaReporte.getValueAt(fila, 5).toString();
+
+        String html = "<html><h2 style='color:#0f172a;'>Detalle de Transacción</h2><hr>"
+                + "<b>Operación:</b> " + operacion + "<br>"
+                + "<b>Atendido por:</b> " + responsable + "<br>"
+                + "<b>Fecha y Hora:</b> " + fecha + "<br><br>"
+                + "<b style='color:#3b82f6;'>Descripción / Ítems Aplicados:</b><br>" + detalle + "<br><br>"
+                + "<b style='color:#64748b;'>Observaciones / Auditoría:</b><br>" + obs + "<br><hr>"
+                + "<h3 style='color:#10b981;'><b>Total Cobrado: " + costo + "</b></h3></html>";
+
+        JOptionPane.showMessageDialog(this, html, "Especificaciones del Reporte", JOptionPane.INFORMATION_MESSAGE);
     }
 }

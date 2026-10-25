@@ -64,14 +64,19 @@ public class HistorialDAO {
         } catch (Exception e) {
             System.out.println("Error listar repuestos inventario: " + e.getMessage());
         } finally {
-            try { if (cn != null) cn.close(); } catch (Exception e) {}
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (Exception e) {
+            }
         }
         return lista;
     }
 
     public List<Vehiculo> listarVehiculosTaller() {
         List<Vehiculo> lista = new ArrayList<>();
-        String sql = "SELECT placa, estado, mecanico, observaciones, motivo_ingreso FROM vehiculos WHERE estado != 'Pendiente'";
+        String sql = "SELECT placa, estado, mecanico, observaciones, motivo_ingreso FROM vehiculos WHERE estado IN ('En Taller', 'En Pruebas')";
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
@@ -195,7 +200,7 @@ public class HistorialDAO {
     }
 
     public boolean facturarVehiculo(String placa, String mecanico, String obs, String detalle, double total) {
-        String sql = "UPDATE vehiculos SET estado = 'Completado', mecanico = ?, observaciones = ?, servicios_detalle = ?, costo_total = ?, fecha_salida = CURRENT_TIMESTAMP WHERE placa = ?";
+        String sql = "UPDATE vehiculos SET estado = 'Listo para Entrega', mecanico = ?, observaciones = ?, servicios_detalle = ?, costo_total = ?, fecha_salida = CURRENT_TIMESTAMP WHERE placa = ?";
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
@@ -207,7 +212,7 @@ public class HistorialDAO {
             ps.execute();
             return true;
         } catch (Exception e) {
-            System.out.println("Error facturando: " + e);
+            System.out.println("Error facturando historial: " + e);
             return false;
         } finally {
             try {
@@ -221,7 +226,7 @@ public class HistorialDAO {
 
     public List<String[]> listarCompletadosHoy() {
         List<String[]> lista = new ArrayList<>();
-        String sql = "SELECT placa, mecanico, observaciones, servicios_detalle, costo_total, TO_CHAR(fecha_salida, 'HH12:MI AM') as hora, dni_cliente FROM vehiculos WHERE estado = 'Completado' AND fecha_salida IS NOT NULL ORDER BY fecha_salida DESC LIMIT 50";
+        String sql = "SELECT placa, mecanico, observaciones, servicios_detalle, costo_total, TO_CHAR(fecha_salida, 'HH12:MI AM') as hora, dni_cliente FROM vehiculos WHERE estado = 'Pagado' AND fecha_salida IS NOT NULL ORDER BY fecha_salida DESC LIMIT 50";
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
@@ -245,8 +250,7 @@ public class HistorialDAO {
         }
         return lista;
     }
-    
-    // 1. Extraer el catálogo de servicios normales
+
     public List<Servicio> listarServicios() {
         List<Servicio> lista = new ArrayList<>();
         String sql = "SELECT * FROM servicios_catalogo WHERE estado = 'Activo'";
@@ -256,19 +260,23 @@ public class HistorialDAO {
             rs = ps.executeQuery();
             while (rs.next()) {
                 lista.add(new Servicio(
-                    rs.getInt("id_servicio"), 
-                    rs.getString("tipo"), 
-                    rs.getString("descripcion"), 
-                    rs.getDouble("costo")
+                        rs.getInt("id_servicio"),
+                        rs.getString("tipo"),
+                        rs.getString("descripcion"),
+                        rs.getDouble("costo")
                 ));
             }
         } catch (Exception e) {
             System.out.println("Error al listar servicios: " + e.getMessage());
         } finally {
-            try { if (cn != null) cn.close(); } catch (Exception e) { }
+            try {
+                if (cn != null) {
+                    cn.close();
+                }
+            } catch (Exception e) {
+            }
         }
         return lista;
     }
-
 
 }
