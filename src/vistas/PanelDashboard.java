@@ -32,7 +32,6 @@ public class PanelDashboard extends JPanel {
         
         panelHeader.add(panelTitulos, BorderLayout.WEST);
 
-        // --- CONEXIÓN A BASE DE DATOS (NUEVO) ---
         dao.DashboardDAO dashboardDAO = new dao.DashboardDAO();
         int totalClientes = dashboardDAO.getTotalClientes();
         int vehiculosTaller = dashboardDAO.getVehiculosEnTaller();
@@ -41,11 +40,9 @@ public class PanelDashboard extends JPanel {
         panelTarjetas.setBackground(new Color(248, 250, 252));
         panelTarjetas.setPreferredSize(new Dimension(0, 130));
 
-        // --- TARJETAS ACTUALIZADAS (Leen de PostgreSQL) ---
         panelTarjetas.add(crearTarjetaMétrica("Clientes Activos", String.valueOf(totalClientes), "Total registrados", new Color(59, 130, 246)));
-        panelTarjetas.add(crearTarjetaMétrica("Vehículos en Taller", String.valueOf(vehiculosTaller), "Pendientes de entrega", new Color(245, 158, 11)));
+        panelTarjetas.add(crearTarjetaMétrica("Vehículos en Cola", String.valueOf(vehiculosTaller), "Pendientes de entrega", new Color(245, 158, 11)));
         
-        // Estas dos se mantienen fijas por ahora
         panelTarjetas.add(crearTarjetaMétrica("Ingresos del Día", "S/ 0.00", "Se calculará en POS", new Color(16, 185, 129)));
         panelTarjetas.add(crearTarjetaMétrica("Alertas de Stock", "0", "Inventario sano", new Color(239, 68, 68)));
 

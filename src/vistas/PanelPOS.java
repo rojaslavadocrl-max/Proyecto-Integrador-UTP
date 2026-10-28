@@ -47,6 +47,14 @@ public class PanelPOS extends JPanel {
         pestañasPOS.addTab("🚗 Cobro de Mantenimientos Taller", crearPanelCobroTaller());
         pestañasPOS.addTab("🛒 Venta de Repuestos / Mostrador", crearPanelVentaMostrador());
 
+        pestañasPOS.addChangeListener(e -> {
+            if (pestañasPOS.getSelectedIndex() == 0) {
+                cargarVehiculosPorCobrar(); // Recarga los autos del taller
+            } else if (pestañasPOS.getSelectedIndex() == 1) {
+                cargarInventarioMostrador(""); // Recarga el inventario de mostrador
+            }
+        });
+
         add(pestañasPOS, BorderLayout.CENTER);
     }
 
@@ -267,7 +275,6 @@ public class PanelPOS extends JPanel {
         double precio = Double.parseDouble(tablaProductos.getValueAt(fila, 3).toString());
         int stockDisp = Integer.parseInt(tablaProductos.getValueAt(fila, 4).toString());
 
-        // Verificar si el producto ya está en el carrito
         boolean encontrado = false;
         for (int i = 0; i < modeloCarrito.getRowCount(); i++) {
             String idActual = modeloCarrito.getValueAt(i, 0).toString();
@@ -287,7 +294,6 @@ public class PanelPOS extends JPanel {
             }
         }
 
-        // Si no estaba en el carrito, se agrega con cantidad 1 por defecto
         if (!encontrado) {
             if (stockDisp < 1) {
                 JOptionPane.showMessageDialog(this, "Producto sin stock disponible.");

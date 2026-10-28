@@ -34,7 +34,7 @@ public class ClienteController implements ActionListener {
         this.vista.getBtnRegistrar().addActionListener(this);
         this.vista.getBtnLimpiar().addActionListener(this);
         this.vista.getBtnEliminar().addActionListener(this);
-        this.vista.getBtnEditar().addActionListener(this); // Botón de Editar recuperado
+        this.vista.getBtnEditar().addActionListener(this);
         this.vista.getBtnDiagnosticar().addActionListener(this);
 
         this.vista.getTxtBuscarDni().addKeyListener(new KeyAdapter() {
