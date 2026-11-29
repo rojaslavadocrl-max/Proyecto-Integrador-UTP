@@ -53,16 +53,25 @@ public class VehiculoDAO {
         return obtenerLista(sql);
     }
 
+    /**
+     * Búsqueda por placa o DNI dentro de la cola de espera.
+     * Consulta parametrizada: el texto del usuario nunca se pega en el SQL.
+     */
     public List<Vehiculo> buscarVehiculo(String texto) {
-        String sql = "SELECT * FROM vehiculos WHERE (placa LIKE '%" + texto + "%' OR dni_cliente LIKE '%" + texto + "%') AND estado = 'Pendiente' ORDER BY fecha_registro ASC";
-        return obtenerLista(sql);
+        String sql = "SELECT * FROM vehiculos WHERE (placa LIKE ? OR dni_cliente LIKE ?) "
+                + "AND estado = 'Pendiente' ORDER BY fecha_registro ASC";
+        String patron = "%" + texto + "%";
+        return obtenerLista(sql, patron, patron);
     }
 
-    private List<Vehiculo> obtenerLista(String sql) {
+    private List<Vehiculo> obtenerLista(String sql, String... parametros) {
         List<Vehiculo> lista = new ArrayList<>();
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
+            for (int i = 0; i < parametros.length; i++) {
+                ps.setString(i + 1, parametros[i]);
+            }
             rs = ps.executeQuery();
             while (rs.next()) {
                 Vehiculo v = new Vehiculo();
@@ -73,7 +82,7 @@ public class VehiculoDAO {
                 v.setMotivoIngreso(rs.getString("motivo_ingreso"));
                 v.setEstado(rs.getString("estado"));
                 String fecha = rs.getString("fecha_registro");
-                v.setFechaRegistro(fecha != null ? fecha.substring(0, 16) : "");
+                v.setFechaRegistro(fecha != null && fecha.length() >= 16 ? fecha.substring(0, 16) : "");
                 lista.add(v);
             }
         } catch (SQLException e) {
@@ -111,13 +120,12 @@ public class VehiculoDAO {
     }
 
     public boolean enviarATaller(String placa) {
-        String sql = "UPDATE vehiculos SET estado = 'En Taller' WHERE placa = ?";
+        String sql = "UPDATE vehiculos SET estado = 'En Taller' WHERE placa = ? AND estado = 'Pendiente'";
         try {
             cn = con.conectar();
             ps = cn.prepareStatement(sql);
             ps.setString(1, placa);
-            ps.execute();
-            return true;
+            return ps.executeUpdate() > 0;
         } catch (Exception e) {
             System.out.println("Error al enviar a taller: " + e.getMessage());
             return false;

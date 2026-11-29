@@ -9,6 +9,7 @@ package controlador;
  * @author Cristhofer Rojas
  */
 import dao.HistorialDAO;
+import dao.POSDAO;
 import modelo.Mecanico;
 import modelo.Servicio;
 import modelo.Vehiculo;
@@ -20,6 +21,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -290,29 +292,29 @@ public class HistorialController implements ActionListener {
         if (estado.equals("Listo para Entrega")) {
             double total = 0.0;
             StringBuilder detalle = new StringBuilder();
+            List<POSDAO.ItemVenta> repuestos = new ArrayList<>();
             int marcados = 0;
 
             DefaultTableModel mServ = (DefaultTableModel) vista.getTablaServicios().getModel();
             for (int i = 0; i < mServ.getRowCount(); i++) {
                 if ((boolean) mServ.getValueAt(i, 0)) {
                     total += Double.parseDouble(mServ.getValueAt(i, 2).toString());
-                    detalle.append("🔧 ").append(mServ.getValueAt(i, 1)).append(" (S/").append(mServ.getValueAt(i, 2)).append(")<br>");
+                    detalle.append(mServ.getValueAt(i, 1)).append(" (S/").append(mServ.getValueAt(i, 2)).append(")<br>");
                     marcados++;
                 }
             }
 
-            dao.InventarioDAO invDao = new dao.InventarioDAO();
             if (vista.getChkUsarRepuesto().isSelected()) {
                 DefaultTableModel mRep = (DefaultTableModel) vista.getTablaRepuestos().getModel();
                 for (int i = 0; i < mRep.getRowCount(); i++) {
                     Boolean seleccionado = (Boolean) mRep.getValueAt(i, 0);
                     if (seleccionado != null && seleccionado) {
                         total += Double.parseDouble(mRep.getValueAt(i, 2).toString());
-                        detalle.append("📦 ").append(mRep.getValueAt(i, 1)).append(" (S/").append(mRep.getValueAt(i, 2)).append(")<br>");
+                        detalle.append(mRep.getValueAt(i, 1)).append(" (S/").append(mRep.getValueAt(i, 2)).append(")<br>");
                         marcados++;
 
                         int idProducto = Integer.parseInt(mRep.getValueAt(i, 3).toString());
-                        invDao.actualizarStock(idProducto, -1);
+                        repuestos.add(new POSDAO.ItemVenta(idProducto, 1, mRep.getValueAt(i, 1).toString()));
                     }
                 }
             }
@@ -322,11 +324,20 @@ public class HistorialController implements ActionListener {
                 return;
             }
 
-            dao.facturarVehiculo(placa, mecanico, obs, detalle.toString(), total);
+            String error = dao.facturarVehiculoConStock(placa, mecanico, obs, detalle.toString(), total, repuestos);
+            if (error != null) {
+                JOptionPane.showMessageDialog(vista, error, "No se pudo cerrar la orden", JOptionPane.ERROR_MESSAGE);
+                cargarVehiculosEnTaller();
+                return;
+            }
             JOptionPane.showMessageDialog(vista, "<html><h3>¡Vehículo Completado!</h3><p>Trabajo registrado, stock actualizado y finalizado exitosamente.</p></html>");
         } else {
-            dao.actualizarAvance(placa, estado, mecanico, obs);
-            JOptionPane.showMessageDialog(vista, "Avance guardado.");
+            if (dao.actualizarAvance(placa, estado, mecanico, obs)) {
+                JOptionPane.showMessageDialog(vista, "Avance guardado.");
+            } else {
+                JOptionPane.showMessageDialog(vista, "No se pudo guardar el avance. Revise la conexión con la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
         cargarVehiculosEnTaller();
         vista.getTxaDiagnostico().setText("");

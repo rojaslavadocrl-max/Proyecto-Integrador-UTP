@@ -32,6 +32,7 @@ public class DashboardView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         initLayout();
+        util.MonitorRecursos.iniciar();
     }
 
     private void initLayout() {
@@ -300,6 +301,7 @@ public class DashboardView extends JFrame {
     }
 
     private void actualizarTitulos(String ruta, String titulo, String subtitulo) {
+        util.MonitorRecursos.setModulo(ruta);
         lblRutaActual.setText("MOTORCORP / " + ruta);
         lblTituloPagina.setText(titulo);
         lblSubtituloPagina.setText(subtitulo);

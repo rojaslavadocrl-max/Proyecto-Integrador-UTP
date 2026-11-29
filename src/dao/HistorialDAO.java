@@ -11,6 +11,7 @@ package dao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import modelo.Mecanico;
@@ -220,6 +221,69 @@ public class HistorialDAO {
                     cn.close();
                 }
             } catch (Exception e) {
+            }
+        }
+    }
+
+    public String facturarVehiculoConStock(String placa, String mecanico, String obs, String detalle,
+            double total, List<POSDAO.ItemVenta> repuestos) {
+        String sqlStock = "UPDATE inventario SET stock = stock - ? WHERE id = ? AND stock >= ?";
+        String sqlOrden = "UPDATE vehiculos SET estado = 'Listo para Entrega', mecanico = ?, observaciones = ?, "
+                + "servicios_detalle = ?, costo_total = ?, fecha_salida = CURRENT_TIMESTAMP "
+                + "WHERE placa = ? AND estado IN ('En Taller', 'En Pruebas')";
+
+        Connection c = null;
+        try {
+            c = con.conectar();
+            if (c == null) {
+                return "No hay conexión con la base de datos.";
+            }
+            c.setAutoCommit(false);
+
+            try (PreparedStatement p = c.prepareStatement(sqlStock)) {
+                for (POSDAO.ItemVenta r : repuestos) {
+                    p.setInt(1, r.cantidad);
+                    p.setInt(2, r.idProducto);
+                    p.setInt(3, r.cantidad);
+                    if (p.executeUpdate() == 0) {
+                        c.rollback();
+                        return "Stock insuficiente para: " + r.nombre
+                                + ". No se cerró la orden ni se descontó ningún repuesto.";
+                    }
+                }
+            }
+
+            try (PreparedStatement p = c.prepareStatement(sqlOrden)) {
+                p.setString(1, mecanico);
+                p.setString(2, obs);
+                p.setString(3, detalle);
+                p.setDouble(4, total);
+                p.setString(5, placa);
+                if (p.executeUpdate() == 0) {
+                    c.rollback();
+                    return "El vehículo " + placa + " ya no está en taller (quizá otro usuario ya cerró la orden). No se descontó stock.";
+                }
+            }
+
+            c.commit();
+            return null;
+        } catch (SQLException e) {
+            System.out.println("Error cerrando orden (se deshizo todo): " + e.getMessage());
+            try {
+                if (c != null) {
+                    c.rollback();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Error en rollback: " + ex.getMessage());
+            }
+            return "No se pudo cerrar la orden: " + e.getMessage() + ". No se descontó stock.";
+        } finally {
+            try {
+                if (c != null) {
+                    c.setAutoCommit(true);
+                    c.close();
+                }
+            } catch (SQLException ex) {
             }
         }
     }

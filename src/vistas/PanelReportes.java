@@ -4,17 +4,29 @@ import dao.ReportesDAO;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import util.ExcelExportador;
 
 public class PanelReportes extends JPanel {
+
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private JTable tablaReporte;
     private JLabel lblIngresosVal;
     private JLabel lblServiciosVal;
     private JComboBox<String> cbFiltroTiempo;
+    private JButton btnExportar;
     private ReportesDAO dao;
 
     public PanelReportes() {
@@ -47,20 +59,29 @@ public class PanelReportes extends JPanel {
         JPanel panelFiltros = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         panelFiltros.setBackground(new Color(248, 250, 252));
 
-        JLabel lblFiltro = new JLabel("📅 Filtrar por:");
+        JLabel lblFiltro = new JLabel("Filtrar por:");
         cbFiltroTiempo = new JComboBox<>(new String[]{"Historial Completo", "Hoy", "Esta Semana", "Este Mes"});
         cbFiltroTiempo.addActionListener(e -> cargarDatosReporte());
 
-        JButton btnActualizar = new JButton("🔄 Actualizar");
+        JButton btnActualizar = new JButton("Actualizar");
         btnActualizar.setBackground(new Color(59, 130, 246));
         btnActualizar.setForeground(Color.WHITE);
         btnActualizar.setFocusPainted(false);
         btnActualizar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnActualizar.addActionListener(e -> cargarDatosReporte());
 
+        btnExportar = new JButton("Exportar a Excel");
+        btnExportar.setBackground(new Color(16, 185, 129));
+        btnExportar.setForeground(Color.WHITE);
+        btnExportar.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnExportar.setFocusPainted(false);
+        btnExportar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnExportar.addActionListener(e -> exportarAExcel());
+
         panelFiltros.add(lblFiltro);
         panelFiltros.add(cbFiltroTiempo);
         panelFiltros.add(btnActualizar);
+        panelFiltros.add(btnExportar);
         panelHeader.add(panelFiltros, BorderLayout.EAST);
 
         add(panelHeader, BorderLayout.NORTH);
@@ -165,7 +186,9 @@ public class PanelReportes extends JPanel {
         
         List<String[]> lista = dao.listarReporteTrabajos(parametroDb);
         for (String[] r : lista) {
-            modelo.addRow(new Object[]{r[0], r[1], r[2], r[3], r[4], r[5]});
+            modelo.addRow(new Object[]{
+                ExcelExportador.limpiarTexto(r[0]), r[1], ExcelExportador.limpiarTexto(r[2]), r[3], r[4], r[5]
+            });
         }
     }
 
@@ -186,5 +209,127 @@ public class PanelReportes extends JPanel {
                 + "<h3 style='color:#10b981;'><b>Total Cobrado: " + costo + "</b></h3></html>";
 
         JOptionPane.showMessageDialog(this, html, "Especificaciones del Reporte", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void exportarAExcel() {
+        DefaultTableModel modelo = (DefaultTableModel) tablaReporte.getModel();
+        if (modelo.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "No hay datos para exportar con el filtro seleccionado.",
+                    "Exportar a Excel", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String filtro = cbFiltroTiempo.getSelectedItem().toString();
+
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Guardar reporte en Excel");
+        selector.setFileFilter(new FileNameExtensionFilter("Libro de Excel (*.xlsx)", "xlsx"));
+        selector.setSelectedFile(new File("Reporte_MotorCorp_" + filtro.replace(" ", "_") + "_" + LocalDate.now() + ".xlsx"));
+        if (selector.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File elegido = selector.getSelectedFile();
+        if (!elegido.getName().toLowerCase().endsWith(".xlsx")) {
+            elegido = new File(elegido.getParentFile(), elegido.getName() + ".xlsx");
+        }
+        if (elegido.exists() && JOptionPane.showConfirmDialog(this,
+                "El archivo ya existe. ¿Desea reemplazarlo?", "Confirmar", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        final File destino = elegido;
+        btnExportar.setEnabled(false);
+
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                generarArchivo(destino, filtro);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                btnExportar.setEnabled(true);
+                try {
+                    get();
+                    int op = JOptionPane.showOptionDialog(PanelReportes.this,
+                            "Reporte exportado correctamente:\n" + destino.getAbsolutePath(),
+                            "Exportación completada", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                            null, new String[]{"Abrir archivo", "Cerrar"}, "Abrir archivo");
+                    if (op == 0) {
+                        abrirArchivo(destino);
+                    }
+                } catch (Exception ex) {
+                    Throwable causa = ex.getCause() != null ? ex.getCause() : ex;
+                    JOptionPane.showMessageDialog(PanelReportes.this,
+                            "No se pudo exportar el reporte: " + causa.getMessage()
+                            + "\nVerifique que el archivo no esté abierto en Excel y que tenga permiso para guardar en esa carpeta.",
+                            "Error al exportar", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void generarArchivo(File destino, String filtro) throws IOException {
+        DefaultTableModel modelo = (DefaultTableModel) tablaReporte.getModel();
+        List<Object[]> filas = new ArrayList<>();
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            filas.add(new Object[]{
+                valorTexto(modelo.getValueAt(i, 0)),
+                valorTexto(modelo.getValueAt(i, 1)),
+                valorTexto(modelo.getValueAt(i, 2)),
+                parseMonto(valorTexto(modelo.getValueAt(i, 3))),
+                formatearFecha(valorTexto(modelo.getValueAt(i, 4))),
+                valorTexto(modelo.getValueAt(i, 5))
+            });
+        }
+
+        ExcelExportador.exportar(destino, "Reporte", "MotorCorp - Reporte de ingresos",
+                Arrays.asList(
+                        "Filtro: " + filtro,
+                        "Generado: " + LocalDateTime.now().format(FORMATO_FECHA_HORA),
+                        "Transacciones: " + filas.size()),
+                new String[]{"Tipo / Operación", "Responsable / Caja", "Detalle de servicios y productos",
+                    "Costo total (S/)", "Fecha", "Observaciones"},
+                new int[]{26, 28, 60, 16, 18, 40},
+                filas, 3);
+    }
+
+    private static String valorTexto(Object o) {
+        return o == null ? "" : o.toString();
+    }
+
+    static double parseMonto(String texto) {
+        if (texto == null) {
+            return 0;
+        }
+        String t = texto.replace("S/", "").replace(",", "").trim();
+        try {
+            return Double.parseDouble(t);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    static String formatearFecha(String texto) {
+        if (texto == null || texto.length() < 16) {
+            return texto == null ? "" : texto;
+        }
+        try {
+            return LocalDateTime.parse(texto.substring(0, 16).replace(' ', 'T')).format(FORMATO_FECHA_HORA);
+        } catch (Exception e) {
+            return texto;
+        }
+    }
+
+    private void abrirArchivo(File archivo) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                Desktop.getDesktop().open(archivo);
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "El archivo se guardó, pero no se pudo abrir automáticamente:\n" + archivo.getAbsolutePath());
+        }
     }
 }

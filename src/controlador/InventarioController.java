@@ -72,7 +72,7 @@ public class InventarioController implements ActionListener {
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>((DefaultTableModel) vista.getTablaInventario().getModel());
         vista.getTablaInventario().setRowSorter(sorter);
 
-        RowFilter<DefaultTableModel, Object> filtroTexto = RowFilter.regexFilter("(?i)" + texto, 1, 2);
+        RowFilter<DefaultTableModel, Object> filtroTexto = RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(texto), 1, 2);
 
         if (categoria.equals("Todas las Categorías")) {
             sorter.setRowFilter(filtroTexto);
@@ -114,48 +114,57 @@ public class InventarioController implements ActionListener {
         }
     }
 
- private void mostrarFormulario(Producto p) {
+    private void mostrarFormulario(Producto p) {
         javax.swing.JTextField txtCodigo = new javax.swing.JTextField(p != null ? p.getCodigo() : "");
         javax.swing.JTextField txtNombre = new javax.swing.JTextField(p != null ? p.getNombre() : "");
         JComboBox<String> cbCategoria = new JComboBox<>(new String[]{"Repuestos", "Lubricantes", "Accesorios", "Herramientas"});
-        if(p != null) cbCategoria.setSelectedItem(p.getCategoria());
-        
+        if (p != null) {
+            cbCategoria.setSelectedItem(p.getCategoria());
+        }
+
         javax.swing.JSpinner spnStock = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(p != null ? p.getStock() : 0, 0, 10000, 1));
         javax.swing.JSpinner spnMin = new javax.swing.JSpinner(new javax.swing.SpinnerNumberModel(p != null ? p.getStockMinimo() : 5, 1, 1000, 1));
         javax.swing.JTextField txtCompra = new javax.swing.JTextField(p != null ? String.valueOf(p.getPrecioCompra()) : "0.0");
         javax.swing.JTextField txtVenta = new javax.swing.JTextField(p != null ? String.valueOf(p.getPrecioVenta()) : "0.0");
 
         Object[] msg = {
-            "Código (SKU):", txtCodigo, 
-            "Nombre del Producto:", txtNombre, 
+            "Código (SKU):", txtCodigo,
+            "Nombre del Producto:", txtNombre,
             "Categoría:", cbCategoria,
-            "Stock Inicial:", spnStock, 
+            "Stock Inicial:", spnStock,
             "Stock Mínimo (Lanza Alerta):", spnMin,
-            "Precio de Compra (S/):", txtCompra, 
+            "Precio de Compra (S/):", txtCompra,
             "Precio de Venta (S/):", txtVenta
         };
 
         int opcion = JOptionPane.showConfirmDialog(vista, msg, p == null ? "Registrar Nuevo Producto" : "Editar Producto", JOptionPane.OK_CANCEL_OPTION);
-        
+
         if (opcion == JOptionPane.OK_OPTION) {
             try {
-                if(txtCodigo.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
+                if (txtCodigo.getText().trim().isEmpty() || txtNombre.getText().trim().isEmpty()) {
                     JOptionPane.showMessageDialog(vista, "El código y el nombre no pueden estar vacíos.", "Atención", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
+                double precioCompra = Double.parseDouble(txtCompra.getText());
+                double precioVenta = Double.parseDouble(txtVenta.getText());
+                if (precioCompra < 0 || precioVenta < 0) {
+                    JOptionPane.showMessageDialog(vista, "Los precios no pueden ser negativos.", "Atención", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
                 Producto prod = new Producto(
-                    p == null ? 0 : p.getId(), 
-                    txtCodigo.getText(), 
-                    txtNombre.getText(), 
-                    cbCategoria.getSelectedItem().toString(),
-                    (int) spnStock.getValue(), 
-                    (int) spnMin.getValue(),
-                    Double.parseDouble(txtCompra.getText()), 
-                    Double.parseDouble(txtVenta.getText()), 
-                    "Genérico"
+                        p == null ? 0 : p.getId(),
+                        txtCodigo.getText(),
+                        txtNombre.getText(),
+                        cbCategoria.getSelectedItem().toString(),
+                        (int) spnStock.getValue(),
+                        (int) spnMin.getValue(),
+                        Double.parseDouble(txtCompra.getText()),
+                        Double.parseDouble(txtVenta.getText()),
+                        "Genérico"
                 );
-                
+
                 boolean exito;
                 if (p == null) {
                     exito = dao.registrarProducto(prod);
@@ -163,15 +172,15 @@ public class InventarioController implements ActionListener {
                     exito = dao.actualizarProducto(prod);
                 }
 
-                if(exito) {
+                if (exito) {
                     JOptionPane.showMessageDialog(vista, "¡Operación realizada con éxito!");
                     listarInventario();
                 } else {
                     JOptionPane.showMessageDialog(vista, "Error al guardar en la base de datos. Revisa la consola.", "Error", JOptionPane.ERROR_MESSAGE);
                 }
-                
-            } catch (Exception ex) { 
-                JOptionPane.showMessageDialog(vista, "Error: Verifique que los precios sean números válidos (use punto para decimales).", "Formato Inválido", JOptionPane.WARNING_MESSAGE); 
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(vista, "Error: Verifique que los precios sean números válidos (use punto para decimales).", "Formato Inválido", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -193,7 +202,10 @@ public class InventarioController implements ActionListener {
         };
 
         if (JOptionPane.showConfirmDialog(vista, msg, "Ajuste Rápido de Stock", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            dao.actualizarStock(id, (int) spnCant.getValue());
+            boolean ok = dao.actualizarStock(id, (int) spnCant.getValue());
+            if (!ok) {
+                JOptionPane.showMessageDialog(vista, "Stock insuficiente: no puede quedar en negativo.");
+            }
             listarInventario();
         }
     }
